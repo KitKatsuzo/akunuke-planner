@@ -1,0 +1,1709 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>垢抜けプランナー｜月あといくら足すかで決める</title>
+<link rel="canonical" href="https://kitkatsuzo.github.io/akunuke-planner/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="垢抜けプランナー｜月あといくら足すかで決める">
+<meta property="og:description" content="今の支出はそのままに、月あといくら足すかで、やる順番・払う現金・買わないものを決める。">
+<meta property="og:url" content="https://kitkatsuzo.github.io/akunuke-planner/">
+<meta name="twitter:card" content="summary">
+<meta name="description" content="就活・デート・入学・成人式・プロフィール写真・普段の垢抜け。今の支出はそのままに、月あといくら足すかで、やる順番・払う現金・買わないものを決める。">
+<style>
+:root{
+  --paper:#fdfcf8; --paper2:#f4f1e8; --ink:#20201d; --muted:#6b6a63;
+  --line:#d8d4c7; --line-dark:#20201d; --pen:#1d4e9e; --pen-soft:#e8eef7;
+  --red:#b3402a;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#1b1b19; --paper2:#242421; --ink:#eceae2; --muted:#a3a196;
+    --line:#3d3c36; --line-dark:#eceae2; --pen:#8fb3e8; --pen-soft:#26334a;
+    --red:#e08a72;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important} }
+body{
+  margin:0; background:var(--paper2); color:var(--ink);
+  font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic","Noto Sans JP",sans-serif;
+  line-height:1.65; -webkit-text-size-adjust:100%;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+h1,h2,h3{line-height:1.4; margin:0; font-weight:700}
+button,input,select,textarea{font:inherit; color:inherit}
+button{cursor:pointer}
+a{color:var(--pen)}
+:focus-visible{outline:2px solid var(--pen); outline-offset:2px}
+.num{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-variant-numeric:tabular-nums; white-space:nowrap}
+.sheet{max-width:920px; margin:0 auto; background:var(--paper); border-left:1px solid var(--line); border-right:1px solid var(--line); min-height:100vh}
+.inner{padding:0 22px 70px}
+@media (max-width:640px){ .inner{padding:0 16px 60px} }
+header{padding:20px 22px 14px}
+@media (max-width:640px){ header{padding:16px 16px 12px} }
+header .who{font-size:.84rem; font-weight:700; color:var(--pen); margin:0 0 6px}
+header h1{font-size:clamp(1.25rem,4vw,1.65rem); max-width:24em}
+header .lead{margin:8px 0 0; font-size:.96rem; max-width:42em}
+header .lead b{border-bottom:3px solid var(--pen-soft); box-shadow:inset 0 -0.45em 0 var(--pen-soft)}
+.tabbar{
+  position:sticky; top:0; z-index:30; display:grid; grid-template-columns:repeat(4,1fr);
+  background:var(--paper); border-top:2px solid var(--line-dark); border-bottom:1px solid var(--line);
+}
+.tabbar button{
+  appearance:none; background:none; border:0; border-right:1px solid var(--line);
+  min-height:52px; padding:8px 4px; font-weight:700; font-size:.95rem; color:var(--muted);
+  border-bottom:3px solid transparent; margin-bottom:-1px;
+}
+.tabbar button:last-child{border-right:0}
+.tabbar button[aria-selected=true]{color:var(--ink); border-bottom-color:var(--pen)}
+.tabbar button .step{display:block; font-size:.68rem; font-weight:400; color:var(--muted)}
+@media (max-width:640px){ .tabbar button{font-size:.88rem; min-height:50px} }
+.panel{padding-top:20px}
+.panel[hidden]{display:none}
+.panel > h2{font-size:1.12rem; padding-bottom:8px; border-bottom:2px solid var(--line-dark); margin-bottom:6px}
+.panel .desc{color:var(--muted); font-size:.9rem; margin:0 0 18px}
+.receipt{border:1.5px solid var(--line-dark); padding:16px 18px; margin-bottom:26px}
+.receipt h3{font-size:1rem; margin-bottom:2px}
+.receipt .cond{color:var(--muted); font-size:.88rem; margin:0 0 10px}
+.receipt table{width:100%; border-collapse:collapse; font-size:.93rem}
+.receipt td{padding:5px 0; vertical-align:top}
+.receipt td.amt{text-align:right; padding-left:16px}
+.receipt tr.rule td{border-top:1px dashed var(--line); padding-top:9px}
+.receipt tr.total td{border-top:2px solid var(--line-dark); padding-top:10px; font-weight:700; font-size:1.04rem}
+.receipt tr.remain td{font-weight:700; color:var(--pen)}
+.receipt tr.deficit td{font-weight:700; color:var(--red)}
+.receipt .note{color:var(--muted); font-size:.84rem; margin:12px 0 0; border-top:1px dashed var(--line); padding-top:10px}
+.receipt .notbuy{margin:12px 0 0; font-size:.9rem; border-top:1px dashed var(--line); padding-top:10px}
+.receipt .notbuy b{color:var(--red)}
+.example{margin-bottom:22px}
+.example .next-row{margin-top:14px; border-top:0; padding-top:0}
+.verdict{font-size:1.08rem; font-weight:700; margin:10px 0 2px}
+.verdict .big{color:var(--pen)}
+.verdict .short{color:var(--red)}
+.today{margin:8px 0 0; font-size:.94rem}
+.today b{color:var(--red)}
+.date-row{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:10px}
+.date-row input[type=date]{
+  min-height:48px; padding:8px 12px; border:1.5px solid var(--line); border-radius:6px;
+  background:var(--paper); font-weight:700;
+}
+.timeline{list-style:none; margin:0; padding:0}
+.timeline li{display:grid; grid-template-columns:118px 1fr; gap:14px; padding:12px 2px; border-bottom:1px solid var(--line)}
+.timeline .d{font-weight:700; color:var(--pen); font-size:.9rem}
+.timeline b{display:block}
+.timeline span{color:var(--muted); font-size:.89rem}
+@media (max-width:560px){ .timeline li{grid-template-columns:92px 1fr; gap:10px} }
+.budget-box{border:1.5px solid var(--line-dark); padding:16px 18px; margin-bottom:26px}
+.budget-box h3{font-size:1rem; margin-bottom:2px}
+.budget-box p{margin:0 0 12px; color:var(--muted); font-size:.88rem}
+.pills{display:flex; flex-wrap:wrap; gap:8px}
+.pill{
+  position:relative; display:inline-flex; align-items:center; min-height:46px;
+  padding:8px 16px; border:1.5px solid var(--line); border-radius:6px;
+  font-size:.94rem; font-weight:700; cursor:pointer; background:var(--paper);
+}
+.pill input{width:18px; height:18px; flex:none; margin:0 8px 0 0; accent-color:var(--pen); cursor:pointer}
+.pill:has(input:checked){background:var(--ink); border-color:var(--ink); color:var(--paper)}
+.pill:has(input:focus-visible){outline:2px solid var(--pen); outline-offset:2px}
+.pill.small{min-height:42px; padding:6px 13px; font-size:.9rem; font-weight:500}
+.pill.small:has(input:checked){font-weight:700}
+.purpose-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+.purpose-grid .pill{justify-content:flex-start; min-height:52px}
+@media (max-width:640px){ .purpose-grid{grid-template-columns:repeat(2,1fr)} .purpose-grid .pill{padding:8px 10px; font-size:.9rem} }
+.over-row{display:none; align-items:center; gap:10px; margin-top:12px; flex-wrap:wrap; font-size:.92rem}
+.over-row.show{display:flex}
+.over-row input[type=number]{
+  width:130px; min-height:44px; padding:6px 10px; border:1.5px solid var(--line);
+  border-radius:6px; background:var(--paper); text-align:right;
+  font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:8px 34px}
+@media (max-width:720px){ .grid2{grid-template-columns:1fr} }
+fieldset{border:0; margin:0 0 22px; padding:0; min-width:0}
+legend{font-weight:700; font-size:.98rem; padding:0; margin-bottom:4px}
+legend .no{color:var(--pen); font-family:ui-monospace,Menlo,monospace; margin-right:6px}
+.field-note{color:var(--muted); font-size:.83rem; margin:0 0 10px}
+.sub-label{font-weight:700; font-size:.9rem; margin:16px 0 8px}
+.next-row{margin-top:28px; border-top:2px solid var(--line-dark); padding-top:18px; display:flex; flex-wrap:wrap; gap:12px; align-items:center}
+.next-btn{
+  min-height:52px; padding:12px 28px; border:0; border-radius:6px;
+  background:var(--pen); color:#fff; font-weight:700; font-size:1rem;
+}
+@media (prefers-color-scheme: dark){ .next-btn{color:#10151f} }
+.next-row span{color:var(--muted); font-size:.88rem}
+.plan-budget{display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-bottom:20px}
+.plan-budget .label{font-weight:700; font-size:.94rem}
+h3.sec{font-size:1.05rem; margin:30px 0 4px; padding-bottom:6px; border-bottom:1px solid var(--line-dark)}
+.sec-note{color:var(--muted); font-size:.88rem; margin:0 0 6px}
+.hand{padding:16px 2px; border-bottom:1px solid var(--line); display:grid; grid-template-columns:34px 1fr; gap:14px}
+.hand .no{
+  width:30px; height:30px; border:1.5px solid var(--line-dark); border-radius:50%;
+  display:grid; place-items:center; font-weight:700; font-family:ui-monospace,Menlo,monospace; font-size:.95rem;
+}
+.hand h4{margin:2px 0 4px; font-size:1.02rem; line-height:1.45}
+.hand .why{margin:0; font-size:.92rem}
+.hand .facts{display:flex; flex-wrap:wrap; gap:4px 22px; margin-top:9px; font-size:.88rem; color:var(--muted)}
+.hand .facts b{color:var(--ink)}
+.hand .when{margin-top:7px; font-size:.88rem; color:var(--pen); font-weight:700}
+.plain-list{list-style:none; margin:0; padding:0}
+.plain-list li{padding:12px 2px; border-bottom:1px solid var(--line); font-size:.93rem}
+.plain-list b{display:block}
+.plain-list span{color:var(--muted); font-size:.89rem}
+.plain-list .amt{float:right; margin-left:16px; font-weight:700; color:var(--ink)}
+.empty{padding:14px 2px; color:var(--muted); font-size:.93rem; border-bottom:1px solid var(--line)}
+.sources{list-style:none; margin:0; padding:0; font-size:.9rem}
+.sources li{padding:10px 2px; border-bottom:1px solid var(--line)}
+.sources .amt{float:right; margin-left:16px; font-weight:700}
+.sources span{color:var(--muted); font-size:.86rem; display:block}
+.subtabs{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px}
+.subtabs button{
+  min-height:46px; padding:8px 18px; border-radius:6px; border:1.5px solid var(--line);
+  background:var(--paper); font-weight:700; font-size:.94rem; color:var(--muted);
+}
+.subtabs button[aria-selected=true]{background:var(--ink); border-color:var(--ink); color:var(--paper)}
+.order-text{
+  width:100%; min-height:320px; border:1.5px solid var(--line); border-radius:6px;
+  padding:16px; background:var(--paper); line-height:1.85; font-size:.95rem; resize:vertical;
+}
+.copy-row{display:flex; align-items:center; gap:14px; margin-top:12px; flex-wrap:wrap}
+.copy-btn{min-height:50px; padding:11px 26px; border:0; border-radius:6px; background:var(--pen); color:#fff; font-weight:700; font-size:.98rem}
+@media (prefers-color-scheme: dark){ .copy-btn{color:#10151f} }
+.copy-msg{font-weight:700; color:var(--pen); font-size:.9rem}
+.copy-btn:disabled{opacity:.45; cursor:not-allowed}
+.order-note{font-weight:700; color:var(--pen); font-size:.92rem; margin:0 0 12px}
+.order-note:empty{display:none}
+.progress-line{display:flex; justify-content:space-between; font-size:.92rem; font-weight:700; margin-bottom:8px}
+.progress{height:8px; background:var(--paper2); border:1px solid var(--line); margin-bottom:16px}
+.progress i{display:block; height:100%; background:var(--pen); transition:width .25s}
+.todo{border-top:1px solid var(--line)}
+.check-row{display:flex; align-items:center; gap:12px; min-height:52px; padding:10px 4px; border-bottom:1px solid var(--line); cursor:pointer; font-size:.95rem}
+.check-row input{width:22px; height:22px; flex:none; accent-color:var(--pen); margin:0}
+.check-row:has(input:checked) .todo-label{text-decoration:line-through; color:var(--muted)}
+.reset-btn{margin-top:16px; min-height:44px; padding:8px 18px; border-radius:6px; border:1px solid var(--line); background:var(--paper); font-weight:700; font-size:.88rem}
+footer{color:var(--muted); font-size:.84rem; margin-top:40px; border-top:1px dashed var(--line); padding-top:16px; line-height:1.8}
+@media print{ .tabbar,.next-row,.copy-row,.reset-btn{display:none} .panel[hidden]{display:block} }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<header>
+  <p class="who" id="headWho"></p>
+  <h1 id="headTitle"></h1>
+  <p class="lead" id="headLead"></p>
+</header>
+
+<nav class="tabbar" role="tablist" aria-label="画面の切り替え">
+  <button type="button" role="tab" id="tab-now" aria-controls="panel-now" aria-selected="true"><span class="step">1</span>今の状態</button>
+  <button type="button" role="tab" id="tab-plan" aria-controls="panel-plan" aria-selected="false"><span class="step">2</span>追加プラン</button>
+  <button type="button" role="tab" id="tab-order" aria-controls="panel-order" aria-selected="false"><span class="step">3</span>オーダー文</button>
+  <button type="button" role="tab" id="tab-check" aria-controls="panel-check" aria-selected="false"><span class="step">4</span>チェック</button>
+</nav>
+
+<div class="inner">
+
+<!-- ============ 1. 今の状態 ============ -->
+<section class="panel" id="panel-now" role="tabpanel" aria-labelledby="tab-now">
+
+  <div class="budget-box">
+    <h3>目的を選ぶ</h3>
+    <p>目的で優先順位・逆算表・買わないもの・オーダー文が変わります。今の支出はそのまま、追加分だけで決めるのはどの目的でも同じです。</p>
+    <div class="purpose-grid" role="radiogroup" aria-label="目的">
+      <label class="pill"><input type="radio" name="purpose" value="job" checked>就活写真・面接</label>
+      <label class="pill"><input type="radio" name="purpose" value="date">デート</label>
+      <label class="pill"><input type="radio" name="purpose" value="campus">入学・大学デビュー</label>
+      <label class="pill"><input type="radio" name="purpose" value="ceremony">成人式・卒業式</label>
+      <label class="pill"><input type="radio" name="purpose" value="profile">プロフィール写真・SNS</label>
+      <label class="pill"><input type="radio" name="purpose" value="daily">普段の垢抜け</label>
+    </div>
+  </div>
+
+  <div class="receipt example" aria-live="polite">
+    <h3 id="exampleTitle">結論（今の条件）</h3>
+    <p class="cond" id="exampleCond"></p>
+    <p class="verdict" id="verdict"></p>
+    <p class="today" id="todayAction"></p>
+    <table><tbody id="exampleBody"></tbody></table>
+    <p class="notbuy" id="exampleNotBuy"></p>
+    <p class="note">下の条件を変えると、このレシートもその場で組み替わります。撮影代などの必須現金も枠の中に入れて計算します。予算を上げても同じ施術・商品の単価は上げません。余りは「使わない残り」として残すのが正解です。</p>
+    <div class="next-row">
+      <button type="button" class="next-btn" data-goto="plan">このプランの内訳を見る</button>
+    </div>
+  </div>
+
+  <h2>自分の条件に変える</h2>
+  <p class="desc">判断は6つだけです。今やっていることはそのままに、足りない分だけを出します。入力とチェックはこの端末に保存され、再読み込みしても残ります。</p>
+
+  <form id="nowForm" aria-label="今の状態の入力">
+    <fieldset>
+      <legend><span class="no">1</span><span id="dateLegend">本番はいつ？</span></legend>
+      <p class="field-note" id="dateNote"></p>
+      <div id="dateWrap">
+        <div class="date-row">
+          <label for="eventDate"><b id="dateLabel">本番日</b></label>
+          <input type="date" id="eventDate">
+          <span id="daysLeft" class="num"></span>
+        </div>
+        <div class="pills" aria-label="日数をすばやく設定">
+          <button type="button" class="pill small" data-set-days="7">7日後</button>
+          <button type="button" class="pill small" data-set-days="14">14日後</button>
+          <button type="button" class="pill small" data-set-days="30">30日後</button>
+          <button type="button" class="pill small" data-set-days="60">60日後</button>
+          <button type="button" class="pill small" data-set-days="90">90日後</button>
+        </div>
+      </div>
+
+      <div id="opt-job">
+        <p class="sub-label">本番は</p>
+        <div class="pills">
+          <label class="pill small"><input type="radio" name="eventType" value="both" checked>証明写真と面接の両方</label>
+          <label class="pill small"><input type="radio" name="eventType" value="photo">証明写真が先</label>
+          <label class="pill small"><input type="radio" name="eventType" value="interview">面接が先</label>
+        </div>
+        <p class="sub-label">証明写真は</p>
+        <div class="pills">
+          <label class="pill small"><input type="radio" name="photoStatus" value="todo" checked>まだ撮ってない（撮影代が必須現金）</label>
+          <label class="pill small"><input type="radio" name="photoStatus" value="done">撮影済み／大学等で無料・低額</label>
+        </div>
+      </div>
+
+      <div id="opt-campus" hidden>
+        <p class="sub-label">場面は</p>
+        <div class="pills">
+          <label class="pill small"><input type="radio" name="campusType" value="entrance" checked>入学・新学期から</label>
+          <label class="pill small"><input type="radio" name="campusType" value="debut">在学中の大学デビュー</label>
+        </div>
+      </div>
+
+      <div id="opt-ceremony" hidden>
+        <p class="sub-label">式は</p>
+        <div class="pills">
+          <label class="pill small"><input type="radio" name="ceremonyType" value="seijin" checked>成人式</label>
+          <label class="pill small"><input type="radio" name="ceremonyType" value="sotsugyo">卒業式</label>
+        </div>
+      </div>
+
+      <div id="opt-profile" hidden>
+        <p class="sub-label">撮影は</p>
+        <div class="pills">
+          <label class="pill small"><input type="radio" name="shootType" value="studio" checked>スタジオで撮る（撮影代が必須現金）</label>
+          <label class="pill small"><input type="radio" name="shootType" value="self">自分・友達に撮ってもらう（0円）</label>
+        </div>
+        <p class="sub-label">写真の範囲は</p>
+        <div class="pills">
+          <label class="pill small"><input type="radio" name="profileScope" value="face" checked>顔まわり中心</label>
+          <label class="pill small"><input type="radio" name="profileScope" value="full">全身も写る</label>
+        </div>
+      </div>
+
+      <div id="opt-daily" hidden>
+        <p class="sub-label">目標期間は（期限なしでも、期間を決めると今月と来月回しが分かれます）</p>
+        <div class="pills">
+          <label class="pill small"><input type="radio" name="goalMonths" value="1">1ヶ月</label>
+          <label class="pill small"><input type="radio" name="goalMonths" value="2" checked>2ヶ月</label>
+          <label class="pill small"><input type="radio" name="goalMonths" value="3">3ヶ月</label>
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="budget-box">
+      <h3><span style="color:var(--pen);font-family:ui-monospace,Menlo,monospace;margin-right:6px">2</span>追加で、月いくらまで使える？</h3>
+      <p>今の支出とは別に足す分です。上げても単価は上がらず、必要な手が増えるか、使わない残りが増えます。</p>
+      <div class="pills" role="radiogroup" aria-label="追加予算（月額）">
+        <label class="pill"><input type="radio" name="budget" value="2000">月2,000円</label>
+        <label class="pill"><input type="radio" name="budget" value="3000" checked>月3,000円</label>
+        <label class="pill"><input type="radio" name="budget" value="5000">月5,000円</label>
+        <label class="pill"><input type="radio" name="budget" value="10000">月1万円</label>
+        <label class="pill"><input type="radio" name="budget" value="over">1万円以上</label>
+      </div>
+      <div class="over-row" id="overRow">
+        <label for="overAmount">月の上限は</label>
+        <input type="number" id="overAmount" value="15000" min="10000" max="50000" step="500" inputmode="numeric">
+        <span>円まで</span>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <fieldset>
+        <legend><span class="no">3</span>髪の今の状態</legend>
+        <p class="field-note">カットの頻度と1回の金額、一番の困りごとを選んでください。</p>
+        <div class="pills">
+          <label class="pill small"><input type="radio" name="hairFreq" value="1">毎月切る</label>
+          <label class="pill small"><input type="radio" name="hairFreq" value="1.5">6週間に1回</label>
+          <label class="pill small"><input type="radio" name="hairFreq" value="2" checked>2ヶ月に1回</label>
+          <label class="pill small"><input type="radio" name="hairFreq" value="3">3ヶ月以上あく</label>
+          <label class="pill small"><input type="radio" name="hairFreq" value="0">ほぼ切ってない</label>
+        </div>
+        <p class="sub-label">1回の金額は</p>
+        <div class="pills">
+          <label class="pill small"><input type="radio" name="hairPrice" value="3000">3,000円くらい</label>
+          <label class="pill small"><input type="radio" name="hairPrice" value="4000" checked>4,000円くらい</label>
+          <label class="pill small"><input type="radio" name="hairPrice" value="5000">5,000円くらい</label>
+          <label class="pill small"><input type="radio" name="hairPrice" value="6000">6,000円くらい</label>
+          <label class="pill small"><input type="radio" name="hairPrice" value="8000">8,000円以上</label>
+        </div>
+        <p class="sub-label">髪の一番の困りごとは</p>
+        <div class="pills">
+          <label class="pill small"><input type="radio" name="hairTrouble" value="fringe" checked>前髪が目にかかる</label>
+          <label class="pill small"><input type="radio" name="hairTrouble" value="sides">横が膨らむ</label>
+          <label class="pill small"><input type="radio" name="hairTrouble" value="set">セットが崩れる</label>
+          <label class="pill small"><input type="radio" name="hairTrouble" value="none">特にない</label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="no">4</span>眉と肌の今の状態</legend>
+        <p class="field-note">眉を自宅で処理するかサロン1回かは、予算ではなく眉の状態・目的・日数で決めます。</p>
+        <div class="pills">
+          <label class="pill small"><input type="radio" name="brow" value="none" checked>眉は整えてない</label>
+          <label class="pill small"><input type="radio" name="brow" value="sometimes">たまに自分で処理する</label>
+          <label class="pill small"><input type="radio" name="brow" value="self">自分で整えてる</label>
+          <label class="pill small"><input type="radio" name="brow" value="salon">サロンで整えてる</label>
+        </div>
+        <p class="sub-label">肌で気になるのは</p>
+        <div class="pills">
+          <label class="pill small"><input type="radio" name="skin" value="dry" checked>乾燥・粉ふき（保湿なし）</label>
+          <label class="pill small"><input type="radio" name="skin" value="shiny">テカリ・ベタつき</label>
+          <label class="pill small"><input type="radio" name="skin" value="none">特に困ってない</label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="no">5</span>手持ち服・靴の困りごと</legend>
+        <p class="field-note">当てはまるものを全部選んでください。なければ「特になし」で、服は買いません。</p>
+        <div class="pills">
+          <label class="pill small"><input type="checkbox" name="trouble" value="shirt"><span id="shirtTroubleLabel">シャツの黄ばみ・サイズが合わない</span></label>
+          <label class="pill small"><input type="checkbox" name="trouble" value="pants">パンツのサイズ・丈が合わない</label>
+          <label class="pill small"><input type="checkbox" name="trouble" value="shoes">靴の汚れが目立つ</label>
+          <label class="pill small" id="suitTroubleRow"><input type="checkbox" name="trouble" value="suit">スーツ一式をまだ試着してない</label>
+          <label class="pill small"><input type="checkbox" name="trouble" value="none" checked>特になし</label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="no">6</span>朝、身支度に使える時間は？</legend>
+        <p class="field-note">足す手の朝の追加分数が、ここを超えないようにします。短いほど「セットなしで決まる髪型」をオーダー文に入れます。</p>
+        <div class="pills">
+          <label class="pill small"><input type="radio" name="morning" value="0">ほぼ0分</label>
+          <label class="pill small"><input type="radio" name="morning" value="3">3分</label>
+          <label class="pill small"><input type="radio" name="morning" value="5" checked>5分</label>
+          <label class="pill small"><input type="radio" name="morning" value="10">10分</label>
+          <label class="pill small"><input type="radio" name="morning" value="15">15分以上</label>
+        </div>
+      </fieldset>
+    </div>
+  </form>
+
+  <div class="next-row">
+    <button type="button" class="next-btn" data-goto="plan">追加プランを見る</button>
+    <span id="nowSummary"></span>
+  </div>
+</section>
+
+<!-- ============ 2. 追加プラン ============ -->
+<section class="panel" id="panel-plan" role="tabpanel" aria-labelledby="tab-plan" hidden>
+  <h2 id="planTitle">追加プラン</h2>
+  <p class="desc" id="planDesc"></p>
+
+  <div class="plan-budget">
+    <span class="label">追加予算を変える：</span>
+    <div class="pills" role="radiogroup" aria-label="追加予算の変更（月額）">
+      <label class="pill small"><input type="radio" name="planBudget" value="2000">月2,000円</label>
+      <label class="pill small"><input type="radio" name="planBudget" value="3000">月3,000円</label>
+      <label class="pill small"><input type="radio" name="planBudget" value="5000">月5,000円</label>
+      <label class="pill small"><input type="radio" name="planBudget" value="10000">月1万円</label>
+      <label class="pill small"><input type="radio" name="planBudget" value="15000">月1.5万円</label>
+      <label class="pill small"><input type="radio" name="planBudget" value="20000">月2万円</label>
+    </div>
+  </div>
+
+  <div class="receipt" aria-live="polite">
+    <h3 id="receiptTitle">払う追加現金</h3>
+    <p class="cond" id="receiptCond"></p>
+    <table><tbody id="receiptBody"></tbody></table>
+    <p class="note" id="receiptNote"></p>
+  </div>
+
+  <h3 class="sec" id="timelineTitle">逆算表</h3>
+  <p class="sec-note" id="timelineNote"></p>
+  <ol class="timeline" id="timeline"></ol>
+
+  <h3 class="sec" id="addTitle">足す手</h3>
+  <p class="sec-note">上から順にやれば十分です。期限が近いときは、効くまで時間がかかる手の順位を下げています。</p>
+  <div id="addList"></div>
+
+  <h3 class="sec">お金のかからない手</h3>
+  <p class="sec-note">追加現金を使わずにできる分です。</p>
+  <ul class="plain-list" id="zeroList"></ul>
+
+  <h3 class="sec" id="stopTitle">買わない・後回し</h3>
+  <p class="sec-note">これは今買わなくていい、という判断もプランの一部です。</p>
+  <ul class="plain-list" id="stopList"></ul>
+
+  <h3 class="sec">今のままでいいもの</h3>
+  <p class="sec-note">すでにやれていることは足しません。そのまま続けてください。</p>
+  <ul class="plain-list" id="keepList"></ul>
+
+  <h3 class="sec">価格の実例と出典</h3>
+  <p class="sec-note">2026-12-19確認。価格は地域・店舗・時期で変わります。予約や購入の前に必ず確認してください。</p>
+  <ul class="sources">
+    <li><span class="amt num">3,900円</span><b>メンズ眉毛サロン OMEN'S 名古屋高岳本店、U24学生初回眉毛スタイリング</b>
+      <span>学生証提示。2回目以降の学生料金は平日18時まで等の条件あり。<a href="https://omens.nagoya/takaoka/blog/takaoka-mens-eyebrow-salon-student/" target="_blank" rel="noopener">出典</a></span></li>
+    <li><span class="amt num">396円</span><b>ニベアメン クリーム 75g</b>
+      <span>ヨドバシ.com。<a href="https://www.yodobashi.com/product/100000001003676052/" target="_blank" rel="noopener">出典</a></span></li>
+    <li><span class="amt num">837円</span><b>ニベアメン UVプロテクトジェル 40g</b>
+      <span>ヨドバシ.com。<a href="https://www.yodobashi.com/product/100000001008969471/" target="_blank" rel="noopener">出典</a></span></li>
+    <li><span class="amt num">3,990円</span><b>ユニクロ スーパーノンアイロンストレッチスリムシャツ</b>
+      <span>ユニクロ公式。<a href="https://www.uniqlo.com/jp/ja/products/E473289-000/00?colorDisplayCode=63&amp;sizeDisplayCode=007" target="_blank" rel="noopener">出典</a></span></li>
+    <li><span class="amt num">4,990円</span><b>ユニクロ 感動パンツ</b>
+      <span>ユニクロ公式。<a href="https://www.uniqlo.com/jp/ja/products/E447780-000/00?colorDisplayCode=09&amp;pldDisplayCode=073&amp;sizeDisplayCode=100" target="_blank" rel="noopener">出典</a></span></li>
+    <li><span class="amt num">2,200円／2,800円</span><b>スタジオ728 証明写真 スタンダードパック／美肌パック</b>
+      <span>公式。就活の証明写真と、スタジオ撮影の目安として使っています。買う前に提出先・撮影プランの規定を確認してください。<a href="https://studio728.jp/menu/recruit/" target="_blank" rel="noopener">出典</a></span></li>
+  </ul>
+
+  <div class="next-row">
+    <button type="button" class="next-btn" data-goto="order">お店で見せる文を作る</button>
+    <button type="button" class="reset-btn" id="copyPlanBtn" style="margin-top:0">プランをメモ用にコピー</button>
+    <span id="copyPlanMsg" class="copy-msg" aria-live="polite"></span>
+  </div>
+</section>
+
+<!-- ============ 3. オーダー文 ============ -->
+<section class="panel" id="panel-order" role="tabpanel" aria-labelledby="tab-order" hidden>
+  <h2>オーダー文</h2>
+  <p class="desc" id="orderDesc"></p>
+  <div class="subtabs" role="tablist" aria-label="オーダー文の相手">
+    <button type="button" role="tab" data-order="salon" aria-selected="true">美容師にこれを見せる</button>
+    <button type="button" role="tab" data-order="brow" aria-selected="false">眉サロンにこれを見せる</button>
+    <button type="button" role="tab" data-order="shop" aria-selected="false">服の店員にこれを見せる</button>
+  </div>
+  <p class="order-note" id="orderNote" aria-live="polite"></p>
+  <textarea class="order-text" id="orderText" readonly aria-label="オーダー文"></textarea>
+  <div class="copy-row">
+    <button type="button" class="copy-btn" id="copyBtn">この文をコピー</button>
+    <span class="copy-msg" id="copyMsg" aria-live="polite"></span>
+  </div>
+  <div class="next-row">
+    <button type="button" class="next-btn" data-goto="check">実行チェックへ</button>
+    <span>終わったものからチェックしてください。</span>
+  </div>
+</section>
+
+<!-- ============ 4. チェック ============ -->
+<section class="panel" id="panel-check" role="tabpanel" aria-labelledby="tab-check" hidden>
+  <h2>実行チェック</h2>
+  <p class="desc">追加プランの手と、その確認です。入力とチェックはこの端末のブラウザに保存され、再読み込みしても残ります。</p>
+  <div class="progress-line"><span id="todoProgressLabel"></span><span id="todoPercent" class="num"></span></div>
+  <div class="progress"><i id="todoBar"></i></div>
+  <div class="todo" id="todoList"></div>
+  <button type="button" class="reset-btn" id="todoReset">チェックを全部外す</button>
+</section>
+
+<footer>
+  <p id="footerText"></p>
+</footer>
+
+</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+var yen = function(n){ return Math.round(n).toLocaleString("ja-JP") + "円"; };
+function esc(t){ return String(t).replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+var SRC = {
+  brow: { label:"実例：OMEN'S 名古屋高岳本店 U24学生初回3,900円（2026-12-19確認）",
+          url:"https://omens.nagoya/takaoka/blog/takaoka-mens-eyebrow-salon-student/" },
+  cream:{ label:"実例：ニベアメン クリーム75g 396円・ヨドバシ.com（2026-12-19確認）",
+          url:"https://www.yodobashi.com/product/100000001003676052/" },
+  uv:   { label:"実例：ニベアメン UVプロテクトジェル40g 837円・ヨドバシ.com（2026-12-19確認）",
+          url:"https://www.yodobashi.com/product/100000001008969471/" },
+  shirt:{ label:"実例：ユニクロ スーパーノンアイロンストレッチスリムシャツ3,990円（2026-12-19確認）",
+          url:"https://www.uniqlo.com/jp/ja/products/E473289-000/00?colorDisplayCode=63&sizeDisplayCode=007" },
+  pants:{ label:"実例：ユニクロ 感動パンツ4,990円（2026-12-19確認）",
+          url:"https://www.uniqlo.com/jp/ja/products/E447780-000/00?colorDisplayCode=09&pldDisplayCode=073&sizeDisplayCode=100" }
+};
+
+/* ---------- 目的ごとの設定 ----------
+   目的で、見出し・優先順位・逆算表・買わないもの・オーダー文が変わる。
+   核は全目的共通：今の支出はそのまま、追加月額で枠を作り、
+   必須現金も枠内に入れて、足す手・買わないもの・使わない残りを決める。 */
+var PURPOSES = {
+  job: {
+    label:"就活写真・面接", noun:"本番", dateLabel:"本番日", legend:"本番はいつ？ 何の本番？",
+    who:"対象：就活写真・面接に向けて、美容室で説明するのが苦手な男子大学生",
+    h1:"月あといくら足すかで、本番までの順番を決める。",
+    lead:"今の支出はそのまま。<b>追加分だけ</b>で、やる順番・本番までに払う現金（証明写真代込み）・買わないものを決めます。似合うもの診断ではありません。",
+    impression:"清潔感があって、きちんとして見える印象",
+    dateNote:"本番日から逆算して、眉・カット・前日の日付まで出します。追加現金の枠は「追加月額 × 本番までの月数（0.5ヶ月刻み）」で、証明写真代も枠の中に入れます。",
+    shirtTrouble:"シャツの黄ばみ・サイズが合わない",
+    adj:{}
+  },
+  date: {
+    label:"デート", noun:"デート当日", dateLabel:"デートの日", legend:"デートはいつ？",
+    who:"対象：デートまでに垢抜けたい、美容室や店で説明するのが苦手な大学生",
+    h1:"月あといくら足すかで、デートまでの順番を決める。",
+    lead:"今の支出はそのまま。<b>追加分だけ</b>で、髪・眉・肌・服・靴の清潔感とサイズ感を整える順番と、買わないものを決めます。恋愛テクニックではなく、顔まわりと服装の話だけです。",
+    impression:"清潔感があって、作り込みすぎていない自然な印象",
+    dateNote:"デートの日から逆算します。直前に新しい化粧品や強い香水を試すのは買わない判断に入れます。追加現金の枠は「追加月額 × デートまでの月数（0.5ヶ月刻み）」です。",
+    shirtTrouble:"トップス／シャツのサイズ・清潔感が気になる",
+    adj:{ brow:4, skin:6, shirt:4, pants:2, shoes:8 }
+  },
+  campus: {
+    label:"入学・大学デビュー", noun:"入学・新学期", dateLabel:"入学・新学期の日", legend:"入学・新学期はいつから？",
+    who:"対象：入学・大学デビューで、朝の身支度を続けられる形にしたい大学生",
+    h1:"月あといくら足すかで、毎朝続く形を決める。",
+    lead:"初回だけ高いものより、<b>月あといくら足せば毎朝再現できるか</b>を決めます。今の支出はそのまま、追加分だけで、続けられる手と買わないものを分けます。",
+    impression:"毎朝再現できて、清潔感のある印象",
+    dateNote:"入学・新学期の日から逆算します。初回費用より、月額の追加分で続けられるかを重視します。枠は「追加月額 × その日までの月数（0.5ヶ月刻み）」です。",
+    shirtTrouble:"毎日着るトップス／シャツのサイズが合わない",
+    adj:{ brow:-18, skin:8, shirt:2, shoes:2 }
+  },
+  ceremony: {
+    label:"成人式・卒業式", noun:"式当日", dateLabel:"式の日", legend:"式はいつ？",
+    who:"対象：成人式・卒業式で写真に残る前提で、直前の失敗を避けたい大学生",
+    h1:"月あといくら足すかで、式までの予約と順番を決める。",
+    lead:"写真に残る日なので、<b>予約時期と直前の失敗回避</b>を先に決めます。今の支出はそのまま、追加分だけで、やる順番と買わないものを決めます。",
+    impression:"写真に残っても清潔感のある印象",
+    dateNote:"式の日から逆算し、美容室・眉の予約時期まで出します。直前の大きな変更は買わない判断に入れます。枠は「追加月額 × 式までの月数（0.5ヶ月刻み）」です。",
+    shirtTrouble:"シャツの襟元・サイズが気になる",
+    adj:{ brow:6, skin:4, pants:-10, shoes:-4 }
+  },
+  profile: {
+    label:"プロフィール写真・SNS写真", noun:"撮影日", dateLabel:"撮影日", legend:"撮影はいつ？",
+    who:"対象：プロフィール写真・SNS写真を撮る前に、顔まわりを整えたい大学生",
+    h1:"月あといくら足すかで、撮影日までの順番を決める。",
+    lead:"写真で目立つ髪・眉・肌・服の色とサイズを先に整えます。撮影代は<b>必須現金として枠の中</b>に入れ、追加分で足す手と買わないものを決めます。",
+    impression:"写真で顔まわりが明るく見える印象",
+    dateNote:"撮影日から逆算します。スタジオ撮影なら撮影代を必須現金として枠内に入れます。枠は「追加月額 × 撮影日までの月数（0.5ヶ月刻み）」です。",
+    shirtTrouble:"顔の近くに来るトップス／シャツの色・サイズが気になる",
+    adj:{ brow:6, skin:8, shirt:8, pants:-25, shoes:-25 }
+  },
+  daily: {
+    label:"普段の垢抜け", noun:"目標日", dateLabel:"目標日", legend:"目標期間は？",
+    who:"対象：期限はないけれど、普段の垢抜けを月いくら足すかで決めたい大学生",
+    h1:"月あといくら足すかで、今月やる1手を決める。",
+    lead:"期限がなくても、<b>月あといくら足すか</b>で今月やる手と来月に回すものを分けます。今の支出はそのまま、まとめ買いはしません。",
+    impression:"普段から清潔感のある印象",
+    dateNote:"本番日は要りません。目標期間を決めると、枠は「追加月額 × 目標月数」になり、今月やる手と来月回しが分かれます。",
+    shirtTrouble:"よく着るトップス／シャツのサイズが合わない",
+    adj:{ brow:-10, skin:4, shirt:4 }
+  }
+};
+
+function radioVal(name){
+  var el = document.querySelector("input[name=" + name + "]:checked");
+  return el ? el.value : "";
+}
+function factorOf(days){ return Math.max(0.5, Math.round(days / 30 * 2) / 2); }
+function factorLabel(f){ return f + "ヶ月分"; }
+function startOfDay(d){ var x = new Date(d); x.setHours(0,0,0,0); return x; }
+function addDays(d, n){ var x = startOfDay(d); x.setDate(x.getDate() + n); return x; }
+function fmtDate(d){
+  var w = ["日","月","火","水","木","金","土"][d.getDay()];
+  return (d.getMonth() + 1) + "/" + d.getDate() + "（" + w + "）";
+}
+function isoDate(d){
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" +
+    String(d.getDate()).padStart(2, "0");
+}
+
+function readState(){
+  var purpose = radioVal("purpose") || "job";
+  if (!PURPOSES[purpose]) purpose = "job";
+  var b = radioVal("budget");
+  var budget = b === "over"
+    ? Math.max(10000, Math.min(50000, Number($("overAmount").value) || 15000))
+    : (Number(b) || 3000);
+  var today = startOfDay(new Date());
+  var goalMonths = Number(radioVal("goalMonths")) || 2;
+  var eventDate, days, factor;
+  if (purpose === "daily"){
+    days = goalMonths * 30;
+    eventDate = addDays(today, days);
+    factor = goalMonths;
+  } else {
+    eventDate = $("eventDate").value ? startOfDay(new Date($("eventDate").value + "T00:00:00")) : addDays(today, 60);
+    if (isNaN(eventDate.getTime()) || eventDate < today) eventDate = today;
+    days = Math.round((eventDate - today) / 86400000);
+    factor = factorOf(days);
+  }
+  var troubles = [];
+  document.querySelectorAll("input[name=trouble]:checked").forEach(function(el){
+    if (el.value === "none") return;
+    if (el.value === "suit" && purpose !== "job" && purpose !== "ceremony") return;
+    troubles.push(el.value);
+  });
+  var s = {
+    purpose: purpose, cfg: PURPOSES[purpose],
+    budget: budget, days: days, today: today, eventDate: eventDate,
+    goalMonths: goalMonths,
+    eventType: radioVal("eventType") || "both",
+    photoStatus: radioVal("photoStatus") || "todo",
+    campusType: radioVal("campusType") || "entrance",
+    ceremonyType: radioVal("ceremonyType") || "seijin",
+    shootType: radioVal("shootType") || "studio",
+    profileScope: radioVal("profileScope") || "face",
+    factor: factor,
+    frame: Math.round(budget * factor),
+    hairFreq: Number(radioVal("hairFreq")),
+    hairPrice: Number(radioVal("hairPrice")) || 4000,
+    hairTrouble: radioVal("hairTrouble") || "fringe",
+    brow: radioVal("brow") || "none",
+    skin: radioVal("skin") || "dry",
+    troubles: troubles,
+    morning: Number(radioVal("morning"))
+  };
+  /* 必須現金：目的で決まる、避けられない現金。枠の計算に入れる */
+  if (purpose === "job" && s.eventType !== "interview" && s.photoStatus !== "done"){
+    s.mandatory = 2200;
+    s.mandatoryLabel = "必須現金：証明写真スタンダード（実例：スタジオ728 2,200円、2026-12-19確認）";
+    s.mandatoryShort = "証明写真代";
+  } else if (purpose === "profile" && s.shootType === "studio"){
+    s.mandatory = 2200;
+    s.mandatoryLabel = "必須現金：スタジオ撮影代の目安（実例：スタジオ728 2,200円、2026-12-19確認。プランで変わるので予約前に確認）";
+    s.mandatoryShort = "撮影代";
+  } else {
+    s.mandatory = 0; s.mandatoryLabel = ""; s.mandatoryShort = "";
+  }
+  return s;
+}
+
+function hairFreqLabel(f){
+  return f === 0 ? "ほぼ切ってない" : f === 1 ? "毎月" : f === 1.5 ? "6週間に1回" : f + "ヶ月に1回";
+}
+function hairTroubleLabel(t){
+  return { fringe:"前髪が目にかかる", sides:"横が膨らむ", set:"セットが崩れる", none:"髪の困りごとは特になし" }[t];
+}
+function browLabel(b){
+  return { none:"眉は未処理", sometimes:"眉はたまに自分で処理", self:"眉は自分で整えてる", salon:"眉はサロンで整えてる" }[b];
+}
+function skinLabel(k){
+  return { dry:"乾燥が気になる・保湿なし", shiny:"テカリ・ベタつきが気になる", none:"肌は特に困ってない" }[k];
+}
+function eventPhrase(s){
+  switch (s.purpose){
+    case "job": return { both:"就活の証明写真と面接", photo:"就活の証明写真", interview:"面接" }[s.eventType];
+    case "date": return "デート";
+    case "campus": return s.campusType === "entrance" ? "入学・新学期" : "大学デビュー（新学期）";
+    case "ceremony": return s.ceremonyType === "seijin" ? "成人式" : "卒業式";
+    case "profile": return "プロフィール写真の撮影";
+    case "daily": return "普段の垢抜けの目標日";
+  }
+  return s.cfg.noun;
+}
+function subLabel(s){
+  switch (s.purpose){
+    case "job": return { both:"証明写真と面接", photo:"証明写真が先", interview:"面接が先" }[s.eventType] +
+      (s.mandatory ? "・証明写真は未撮影" : "");
+    case "campus": return s.campusType === "entrance" ? "入学・新学期から" : "在学中の大学デビュー";
+    case "ceremony": return s.ceremonyType === "seijin" ? "成人式" : "卒業式";
+    case "profile": return (s.shootType === "studio" ? "スタジオ撮影" : "自分・友達に撮ってもらう") +
+      "・" + (s.profileScope === "face" ? "顔まわり中心" : "全身も写る");
+    case "daily": return "目標" + s.goalMonths + "ヶ月";
+    default: return "";
+  }
+}
+function condText(s){
+  var tr = s.troubles.length
+    ? s.troubles.map(function(t){ return {shirt:"シャツ／トップスに困りごと", pants:"パンツに困りごと", shoes:"靴の汚れ", suit:"スーツ未試着"}[t]; }).join("・")
+    : "手持ち服・靴は特になし";
+  var when = s.purpose === "daily"
+    ? "目標" + s.goalMonths + "ヶ月（目標日" + fmtDate(s.eventDate) + "）"
+    : s.cfg.noun + fmtDate(s.eventDate) + "・あと" + s.days + "日";
+  var sub = subLabel(s);
+  return "目的：" + s.cfg.label + (sub ? "（" + sub + "）" : "") + "／" + when +
+    "／カットは" + hairFreqLabel(s.hairFreq) + "・1回" + yen(s.hairPrice) +
+    "／" + hairTroubleLabel(s.hairTrouble) + "／" + browLabel(s.brow) + "／" + skinLabel(s.skin) +
+    "／" + tr + "／朝" + s.morning + "分／追加は月" + yen(s.budget);
+}
+function cutTiming(s){
+  if (s.purpose === "daily") return "今月中";
+  if (s.days <= 10) return "できるだけ早く（" + s.cfg.noun + "の前日・当日は避ける）";
+  return s.cfg.noun + "の7〜10日前";
+}
+function cutWindow(s){
+  if (s.purpose === "daily") return "今月中";
+  if (s.days <= 10) return "できるだけ早く（前日・当日は避ける）";
+  return fmtDate(addDays(s.eventDate, -10)) + "〜" + fmtDate(addDays(s.eventDate, -7));
+}
+
+/* ---------- 足す手の候補 ----------
+   単価は予算で変えない。予算が上がって増えるのは、必要な手の追加だけ。
+   眉の自宅／サロンは予算ではなく眉の状態と日数で決める。
+   優先順位は目的で変わる。 */
+function candidates(s){
+  var list = [];
+  var noun = s.cfg.noun;
+
+  var hairCash = (s.hairFreq === 0 || s.hairFreq >= 3) ? s.hairPrice : 0;
+  var hairTitle = {
+    fringe:"カットを" + cutTiming(s) + "に合わせ、前髪を目にかからない長さにする",
+    sides:"カットを" + cutTiming(s) + "に合わせ、横の膨らみを抑える",
+    set:"カットを" + cutTiming(s) + "に合わせ、朝" + s.morning + "分で再現できる形にする",
+    none:"カットを" + cutTiming(s) + "に合わせる"
+  }[s.hairTrouble];
+  if (s.purpose === "daily") hairTitle = hairTitle.replace("に合わせ", "に切り");
+  var hairWhy = s.hairFreq === 0
+    ? "ほぼ切っていない状態では、伸びた髪の重さで全体が引っ張られます。まず1回整える分を、入力した1回" + yen(s.hairPrice) + "で追加現金に計上しています。"
+    : s.hairFreq >= 3
+      ? "今は" + hairFreqLabel(s.hairFreq) + "なので、" + noun + "前に1回入れる前提で1回" + yen(s.hairPrice) + "を追加現金に計上しています。直前日に切ると馴染む前なので、7〜10日前が目安です。"
+      : "今の" + hairFreqLabel(s.hairFreq) + "・1回" + yen(s.hairPrice) + "は今の支出のままです。やるのは時期を" + cutTiming(s) + "に合わせることだけなので、追加現金は0円です。";
+  if (s.hairTrouble === "fringe") hairWhy += "前髪が目にかかると目元が暗く見えるので、眉にかからない長さをオーダー文に入れています。";
+  if (s.hairTrouble === "sides") hairWhy += "横が膨らむ人は、長さより横の量と耳まわりの処理で輪郭が締まります。";
+  if (s.hairTrouble === "set") hairWhy += s.morning <= 3
+    ? "朝" + s.morning + "分しかないなら、セット前提の髪型は当日崩れます。ワックスなしで決まる形を頼む方が確実です。"
+    : "セットが崩れる人は、道具を増やすより手順を3つに固定して練習する方が当日安定します。";
+  hairWhy += {
+    job:"証明写真でも面接でも、髪の清潔感が一番先に見られます。",
+    date:"デートでは作り込みより、清潔感と自然さが伝わる長さが大事です。",
+    campus:"毎朝再現できる形かどうかが、入学後も続くかを決めます。",
+    ceremony:"写真に残るので、予約を早めに入れて直前に慌てないことが大事です。",
+    profile:"写真では髪の輪郭がそのまま残るので、撮影日前に馴染む時期に切ります。",
+    daily:"普段の垢抜けは、切る頻度を今の生活に無理なく入れることから始めます。"
+  }[s.purpose];
+  list.push({ id:"haircut", title:hairTitle, cash:hairCash, morningAdd:0, score:100,
+    payLabel: hairCash ? cutTiming(s) : "いつもの支出",
+    why:hairWhy,
+    when: s.purpose === "daily" ? "今月中。次回も同じ間隔で切れるか、その場で確認してください。"
+      : noun + "の7〜10日前。予約は今のうちに、その日に合わせて取ってください。",
+    source:null, sourceNote: hairCash ? "金額は入力した1回分です" : "いつものカット代は今の支出なので追加現金に入れていません" });
+
+  if (s.brow === "none" && (s.purpose === "daily" || s.days >= 3)){
+    list.push({ id:"brow", title:"眉サロンで1回、形を作ってもらう",
+      cash:3900, morningAdd:0, score:92,
+      payLabel: s.purpose === "daily" ? "今月中" : s.days <= 14 ? noun + "の3〜7日前" : noun + "の14〜21日前",
+      why:"眉は未処理で形がない状態です。予算で決めたのではなく、初めての形作りを自分でやると細くしすぎて残るため、サロン1回にしています。細くせず輪郭だけ整えます。" +
+        (s.purpose === "campus" ? "入学・大学デビューでは初回費用より続けやすさが大事なので、1回形を作ったら自宅維持に切り替え、毎月のサロン通いにはしません。" :
+         s.purpose === "daily" ? "1回形を作れば、その後は自宅で輪郭の外側だけ処理して保てます。毎月通う前提にはしません。" :
+         s.days <= 14 ? noun + "が近いので、赤みが残らないよう3〜7日前に行ってください。" :
+         noun + "の14〜21日前に行けば、その後は自宅で輪郭の外側だけ処理して保てます。"),
+      when: s.purpose === "daily" ? "今月中。終わったら自宅維持の方法を聞いてください。"
+        : s.days <= 14 ? noun + "の3〜7日前。当日・前日は避けてください。" : noun + "の14〜21日前。",
+      source:SRC.brow, sourceNote:"学生証提示の初回実例です。近くの店では金額と学生条件を確認してください" });
+  } else if (s.brow === "sometimes"){
+    list.push({ id:"brow", title:"眉は自宅で、輪郭の外側だけ週1回処理する",
+      cash:0, morningAdd:0, score:86, payLabel:"週1回",
+      why:"たまに自分で処理しているなら、サロンは不要です。予算が上がっても格上げしません。細くしすぎず、輪郭の外側の伸びた毛だけを週1回処理すれば形が安定します。" +
+        (s.purpose === "campus" || s.purpose === "daily" ? "続けやすさの面でも、自宅処理で十分です。" : ""),
+      when:"週1回、曜日を決めて。" + (s.purpose === "daily" ? "" : "最後の処理は" + noun + "の3日前までに。"),
+      source:null, sourceNote:"手持ちの道具を使う前提で追加現金0円です" });
+  }
+
+  if (s.skin === "dry" && (s.purpose === "daily" || s.days >= 4)){
+    list.push({ id:"skin", title:"保湿クリームを夜に1回、薄く塗る",
+      cash:396, morningAdd:0, payLabel:"今週中", score: s.days <= 14 && s.purpose !== "daily" ? 56 : s.days <= 30 && s.purpose !== "daily" ? 76 : 84,
+      why:"乾燥・粉ふきは肌が荒れて見える原因になります。高いものを重ねず、夜に1回だけ固定します。" +
+        (s.purpose === "date" ? "デート直前に新しいものを何種類も試すのではなく、今から1つだけ固定してください。" :
+         s.purpose === "profile" ? "写真では粉ふきがそのまま写るので、撮影日までに落ち着かせる分だけ今から始めます。" :
+         s.purpose === "campus" || s.purpose === "daily" ? "月額の追加分で続けられる安い1本に絞るのが、続く形です。" :
+         s.days <= 14 ? noun + "が近いので、効き目を急がず少量から始めてください。新しいものを何種類も足す時期ではありません。" :
+         "変化が出るまで数週間かかるので、今から始める分だけ" + noun + "に間に合います。"),
+      when:"今週中に買って、夜の習慣にしてください。",
+      source:SRC.cream, sourceNote:"" });
+  } else if (s.skin === "shiny" && (s.purpose === "daily" || s.days >= 4)){
+    list.push({ id:"skin", title:"朝にUVジェルを薄く1回、重ね塗りしない",
+      cash:837, morningAdd:1, payLabel:"今週中", score: s.days <= 14 && s.purpose !== "daily" ? 62 : s.days <= 30 && s.purpose !== "daily" ? 72 : 78,
+      why:"テカリが気になる人は、重いクリームを重ねるよりジェル1本に絞る方が朝の仕上がりが安定します。洗いすぎるとかえってベタつくので、朝は水かぬるま湯で十分です。" +
+        (s.purpose === "profile" ? "写真のテカリは光で目立つので、撮影日は薄く1回だけにしてください。" : ""),
+      when:"今週中に買って、朝の1分に固定してください。",
+      source:SRC.uv, sourceNote:"" });
+  }
+
+  if (s.troubles.indexOf("shirt") >= 0){
+    list.push({ id:"shirt",
+      title: s.purpose === "date" || s.purpose === "campus" || s.purpose === "daily" || s.purpose === "profile"
+        ? "トップス（シャツ）を1枚、試着して買い替える" : "シャツを1枚、試着して買い替える",
+      cash:3990, morningAdd:0, score:88, payLabel: s.purpose === "daily" ? "今月中" : s.days <= 14 ? "今週中" : noun + "の2週間前まで",
+      why: {
+        job:"シャツの黄ばみ・サイズの合わなさは、顔の近くにある分だけ証明写真で目立ちます。",
+        date:"トップスのサイズ感と清潔感は、デートで一番近くで見られる部分です。流行より肩・袖・丈が合うものを試着して決めます。",
+        campus:"毎日着るものなので、着回せる色とサイズ感を優先します。まとめ買いではなく、まず1枚を試着して決めます。",
+        ceremony:"シャツの襟元は写真に残ります。スーツや袴に合わせた状態で試着して確認してください。",
+        profile:"顔の近くに来る服の色とサイズは、写真の印象を大きく変えます。顔まわりが暗く見えない色を、試着して写真で確認してください。",
+        daily:"よく着る1枚のサイズが合うと、普段の印象が一番変わります。着回せるものを1枚だけ試着して決めます。"
+      }[s.purpose] + "買い足しは1枚までです。予算が余っても高いものには替えません。",
+      when: s.purpose === "daily" ? "今月中に試着して決めてください。"
+        : s.days <= 14 ? "今週中に試着して決めてください。" + noun + "直前のネット購入はしません。"
+        : noun + "の2週間前までに。試着して正面と横の写真で確認してください。",
+      source:SRC.shirt, sourceNote:"" });
+  }
+  if (s.troubles.indexOf("pants") >= 0){
+    list.push({ id:"pants", title:"パンツを1本、試着して買い替える",
+      cash:4990, morningAdd:0, score:79, payLabel: s.purpose === "daily" ? "今月中" : s.days <= 14 ? "今週中" : noun + "の2週間前まで",
+      why:"パンツのサイズ・丈が合わないと、座ったときと立ったときの両方でだらしなく見えます。試着して丈と太ももまわりを確認し、買い足しは1本までにします。" +
+        (s.purpose === "profile" && s.profileScope === "face" ? "顔まわり中心の写真では優先順位は下がるので、枠が足りなければ後回しで構いません。" : ""),
+      when: s.purpose === "daily" ? "今月中に試着して決めてください。"
+        : s.days <= 14 ? "今週中に試着して決めてください。丈直しが要るものは" + noun + "に間に合うか店で確認を。"
+        : noun + "の2週間前までに。トップスと合わせた写真で確認してください。",
+      source:SRC.pants, sourceNote:"" });
+  }
+  if (s.troubles.indexOf("shoes") >= 0){
+    list.push({ id:"shoes", title:"靴の汚れを落として、前日に玄関へ出す",
+      cash:0, morningAdd:0, score:72, payLabel:"今週末",
+      why:"靴は意外と見られています。買い替える前に、汚れを落とすだけで済むか試す方が安く済みます。15分で終わります。" +
+        (s.purpose === "date" ? "デートでは足元の清潔感が全体の印象を決めます。" : ""),
+      when:"今週末に汚れ落とし、" + (s.purpose === "daily" ? "玄関に出しておいてください。" : noun + "の前日に玄関へ出しておいてください。"),
+      source:null, sourceNote:"手持ちのケア用品・濡れた布を使う前提で追加現金0円です" });
+  }
+
+  if (s.purpose === "date"){
+    list.push({ id:"mouth", title:"口元と香りの最終確認（買わない）",
+      cash:0, morningAdd:0, score:90, payLabel:"前日〜当日",
+      why:"口元の乾燥と香りは、顔まわり＋服装の範囲でできる清潔感の仕上げです。手持ちのリップがあれば薄く、香りは手持ちを控えめに。直前に新しい香水を買って強く付けるのは、買わない判断に入れています。",
+      when:"前日に口元の乾燥を確認し、当日は出かける前に香りを控えめに確認してください。",
+      source:null, sourceNote:"手持ちのものを使う前提で追加現金0円です" });
+  }
+
+  /* 目的ごとの優先順位の調整 */
+  var adj = {};
+  Object.keys(s.cfg.adj).forEach(function(k){ adj[k] = s.cfg.adj[k]; });
+  if (s.purpose === "job"){
+    var ja = s.eventType === "photo" ? { brow:4, shirt:6, pants:-8, shoes:-6 }
+           : s.eventType === "interview" ? { pants:6, shoes:6, shirt:-2 } : {};
+    Object.keys(ja).forEach(function(k){ adj[k] = (adj[k] || 0) + ja[k]; });
+  }
+  if (s.purpose === "profile" && s.profileScope === "full"){
+    adj.pants = -5; adj.shoes = -5;
+  }
+  list.forEach(function(c){ if (adj[c.id]) c.score += adj[c.id]; });
+  return list;
+}
+
+/* 必須現金を枠から引いた残りの中で、朝の追加分数の上限内で一番効く組み合わせを選ぶ */
+function choose(s, cands){
+  var limit = Math.max(s.frame - s.mandatory, 0);
+  var best = null, n = cands.length;
+  for (var mask = 0; mask < (1 << n); mask++){
+    var picked = [];
+    for (var i = 0; i < n; i++) if (mask & (1 << i)) picked.push(cands[i]);
+    var hair = cands.filter(function(c){ return c.id === "haircut"; })[0];
+    if (hair && hair.cash <= limit && picked.indexOf(hair) < 0) continue;
+    if (picked.length > 6) continue;
+    var cash = picked.reduce(function(a,c){ return a + c.cash; }, 0);
+    var morning = picked.reduce(function(a,c){ return a + c.morningAdd; }, 0);
+    if (cash > limit) continue;
+    if (morning > s.morning) continue;
+    var score = picked.reduce(function(a,c){ return a + c.score; }, 0) - picked.length * 4;
+    if (!best || score > best.score || (score === best.score && cash > best.cash)){
+      best = { picked:picked, cash:cash, morning:morning, score:score };
+    }
+  }
+  if (!best) best = { picked:[], cash:0, morning:0, score:0 };
+  best.picked.sort(function(a,b){ return b.score - a.score; });
+  best.total = best.cash + s.mandatory;
+  best.remain = s.frame - best.total;
+  best.deficit = Math.max(0, -best.remain);
+  return best;
+}
+
+function zeroHands(s, chosen){
+var ids = {};
+chosen.picked.forEach(function(c){ ids[c.id] = true;});
+var list = [];
+var noun = s.cfg.noun;
+if (s.troubles.indexOf("suit") >= 0){
+list.push({ title:"スーツ一式を出して、シャツ・ネクタイ・靴まで試着する",
+note:"サイズが合わなければこのプランの前提が崩れます。まず試着して、合う／合わないを今週中に確定してください。買い替えが要る場合は、追加枠とは別に店で総額を確認してから決めます。"});
+}
+if (s.purpose === "job"){
+list.push({ title:"提出先の証明写真の規定を確認する",
+note:"サイズ・背景・データ形式・撮影期限を先に確認します。規定に合わない写真は、撮り直し代が一番の無駄です。"});
+}
+if (s.purpose === "profile"){
+list.push({ title: s.shootType === "studio"? "撮影プランの内容と料金を予約前に確認する": "背景と光の場所を先に決めて試し撮りする",
+note: s.shootType === "studio"
+? "データ形式・枚数・修正の範囲で料金が変わります。必須現金の目安を超える場合は、枠の計算をやり直してください。"
+: "窓際の自然光で、背景がすっきりした場所を先に決めます。試し撮りで髪・眉・服の色がどう写るか確認してください。"});
+}
+if (s.purpose === "date"){
+list.push({ title:"当日の組み合わせを1セット決めて、前日に全部出す",
+note:"トップス・パンツ・靴まで決めて前日に用意します。当日に選ばないことが、清潔感を崩さない一番の方法です。"});
+}
+if (s.purpose === "campus"){
+list.push({ title:"手持ち服で着回し3セットを決めて写真に残す",
+note:"入学・新学期は毎朝選ぶ時間がありません。3セット決めておけば、朝の再現性が上がり、買い足しも減ります。"});
+}
+if (s.purpose === "ceremony"){
+list.push({ title:"当日の服装一式と襟元を試着して確認する",
+note:"スーツ・袴などの一式はこのプランの枠外です。着付けやレンタルの予約・料金は別に確認し、襟元と靴まで含めて写真で確認してください。"});
+}
+if (s.purpose === "daily"){
+list.push({ title:"手持ち服を棚卸しして、よく着る組み合わせを3つ決める",
+note:"買う前に、手持ちで一番ましな組み合わせを決めます。足りないものが見えてから買い足す方が、まとめ買いより安く済みます。"});
+}
+if (s.purpose!== "date"){
+list.push({ title: s.purpose === "daily"? "朝の手順を3つに固定して1週間続ける": "当日の組み合わせを1セット決めて、写真に残す",
+note: s.purpose === "daily"
+? "濡らす→乾かす→整える、のように手順を決めて、朝" + s.morning + "分以内で終わるか測ってください。道具は増やしません。"
+: "トップス・パンツ・靴まで決めて前日までに用意します。当日の朝に選ばないことが再現性そのものです。"});
+}
+if (s.hairTrouble === "set" && s.morning >= 3 && s.purpose!== "daily"){
+list.push({ title:"朝のセット手順を3つに固定して3回練習する",
+note:"濡らす→乾かす→毛先を整える、のように手順を決めて、朝" + s.morning + "分以内で終わるか測ってください。道具は増やしません。"});
+}
+if (s.brow === "none" &&!ids.brow){
+list.push({ title:"眉サロンに行けない場合は、輪郭の外側だけ処理する",
+note:"細くしようとせず、眉の上下の伸びた毛だけを処理してください。形を変えようとしないことが失敗を防ぎます。"});
+}
+if (!ids.shoes && s.troubles.indexOf("shoes") < 0 && s.purpose!== "profile"){
+list.push({ title:"トップスのシワと靴の汚れを取る",
+note:"新しい服を買うより先に消すべき減点です。前日に済ませておけば朝の作業は増えません。"});
+}
+if (s.purpose === "profile" &&!ids.shirt){
+list.push({ title:"顔の近くに来る服の色を、試し撮りで確認する",
+note:"手持ちの中で顔まわりが明るく見える色を選んでください。買わなくても、選ぶだけで写真は変わります。"});
+}
+return list.slice(0, 3);
+}
+
+function stopList(s, cands, chosen){
+var list = [];
+var ids = {};
+chosen.picked.forEach(function(c){ ids[c.id] = true;});
+var noun = s.cfg.noun;
+var laterWord = s.purpose === "daily"? "来月回し": "後回し";
+
+cands.filter(function(c){ return!ids[c.id];})
+.sort(function(a,b){ return b.score - a.score;})
+.forEach(function(c){
+var reason;
+if (c.morningAdd > s.morning){
+reason = "朝に" + c.morningAdd + "分追加でかかり、今の" + s.morning + "分に収まりません。朝の時間を増やすか、" + laterWord + "にしてください。";
+} else {
+var short = chosen.total + c.cash - s.frame;
+reason = "払う現金" + yen(c.cash) + "で、今の枠（月" + yen(s.budget) + "×" + factorLabel(s.factor) + "＝" + yen(s.frame) +
+(s.mandatory? "、" + s.mandatoryShort + yen(s.mandatory) + "込み": "") + "）では" +
+yen(Math.max(short, 0)) + "足りません。" +
+(s.purpose === "daily"? "来月の追加分でやる手に回してください。"
+: "やるなら追加でその分を用意するか、" + noun + "の後の手に回してください。");
+if (c.id === "brow" && s.brow === "none")
+reason += "行けない場合は、細くせず輪郭の外側だけ自宅で処理してください。";
+}
+list.push({ title:c.title + "（" + laterWord + "）", note:reason, cash:c.cash});
+});
+
+if (s.brow === "none" && s.purpose!== "daily" && s.days < 3){
+list.push({ title:"眉サロンの直前予約",
+note:noun + "まで" + s.days + "日しかないので、赤みが残るリスクの方が大きいです。細くせず、輪郭の外側の伸びた毛だけ軽く処理してください。"});
+}
+if (s.skin!== "none" && s.purpose!== "daily" && s.days < 4){
+list.push({ title:"新しい化粧品を直前に始めること",
+note:"荒れたときに原因も分からず、戻す時間もありません。今使っているものだけで" + noun + "を迎えてください。"});
+}
+
+var extras = {
+job: [
+{ title:"本番直前のパーマ・カラー・大きなイメチェン",
+note:"失敗したときに戻す時間がありません。就活写真・面接では、長さと眉で十分変わります。髪色も今のままが無難です。"},
+{ title:"証明写真の上位プランを、規定確認前に買うこと",
+note:"実例ではスタンダード2,200円／美肌2,800円（スタジオ728、2026-12-19確認）。先に提出先の規定を確認し、顔が変わりすぎる加工は面接の本人との差になるので避けてください。"}
+],
+date: [
+{ title:"デート直前に新しい香水を買って強く付けること",
+note:"香りは近くの人には強く伝わります。手持ちを控えめに付けるか、付けない方が清潔感は伝わります。新しい香りを当日初めて試さないでください。"},
+{ title:"デート前日に新しい化粧品・整髪料を初めて試すこと",
+note:"荒れたり崩れたりしたときに、戻す時間がありません。今使っているものだけで当日を迎えてください。"},
+{ title:"相手に合わせた無理なイメチェン・服の一式買い替え",
+note:"作り込みすぎると普段の自分と差が出ます。サイズ感と清潔感を整える範囲で十分です。"}
+],
+campus: [
+{ title:"初回割引だけで高額な契約・コースを結ぶこと",
+note:"入学・大学デビューでは、初回費用より毎月続けられるかが大事です。月額の追加分を超える契約は、続けられなくなります。"},
+{ title:"朝の手順が増える道具・化粧品のまとめ買い",
+note:"朝" + s.morning + "分で再現できないものは、結局使わなくなります。1つ固定して続いてから次を足してください。"}
+],
+ceremony: [
+{ title:"式直前のパーマ・カラー・大きなイメチェン",
+note:"写真に残る日なので、失敗したときに戻す時間がありません。長さと眉で整える範囲にしてください。"},
+{ title:"美容室・眉の予約を直前に回すこと",
+note:"式の時期は予約が埋まります。逆算表の日付で先に予約し、当日朝に新しい整髪料を初めて使わないでください。"}
+],
+profile: [
+{ title:"顔が変わりすぎる加工・上位プランを先に買うこと",
+note:"実例ではスタンダード2,200円／美肌2,800円（スタジオ728、2026-12-19確認）。加工しすぎると実物との差が出ます。撮影プランの内容を確認してから決めてください。"},
+{ title:"撮影直前のパーマ・カラー・新しい化粧品",
+note:"写真にそのまま残るので、失敗を戻す時間がありません。撮影日の7〜10日前のカットと、眉・肌の整えで十分です。"}
+],
+daily: [
+{ title:"今月全部やろうとしてまとめ買いすること",
+note:"普段の垢抜けは、月額の追加分で1つずつ固定する方が続きます。枠に入らない手は来月回しが正解です。"},
+{ title:"続けられない朝の手順が増える道具",
+note:"朝" + s.morning + "分で再現できないものは使わなくなります。手順が固定できてから次を足してください。"}
+]
+}[s.purpose];
+extras.forEach(function(z){ list.push(z);});
+
+list.push({ title:"サイズ未確認のまま服をネットで買うこと",
+note:"肩・袖・丈が合わないと、安く買っても減点されます。買い足しは試着して決めた点数までです。"});
+if (!s.troubles.some(function(x){ return x!== "suit";})){
+list.push({ title:"手持ちで困っていない服の買い替え",
+note:"トップス・パンツ・靴に困りごとがないなら、服は買いません。予算が余っても、まとめ買いに回さないでください。"});
+}
+if (s.skin === "none"){
+list.push({ title:"化粧品を新しく足すこと",
+note:"肌で困っていないなら、今のままで十分です。新しいものを足すと、荒れた原因も分からなくなります。"});
+}
+if (s.brow === "self" || s.brow === "salon" || s.brow === "sometimes"){
+list.push({ title:"眉サロンへの格上げ",
+note:"今の眉の状態なら自宅処理で保てます。予算が上がっても、必要のない施術は足しません。"});
+}
+list.push({ title:"高い化粧品を一式そろえること・直前のピーリング",
+note:"肌は1つを固定するのが先です。新しい刺激を入れると、赤みが残ります。"});
+return list.slice(0, 6);
+}
+
+function keepList(s){
+var list = [];
+if (s.hairFreq > 0 && s.hairFreq <= 2)
+list.push({ title:"カットの頻度（" + hairFreqLabel(s.hairFreq) + "・1回" + yen(s.hairPrice) + "）",
+note:"頻度も金額も今のままで十分です。追加現金は別の場所に回し、カットは時期だけ合わせます。"});
+if (s.brow === "self" || s.brow === "salon")
+list.push({ title:"眉を整える習慣",
+note:(s.brow === "salon"? "サロンで": "自分で") + "整えられているなら足す必要はありません。細くしすぎないことだけ守ってください。"});
+if (s.skin === "none")
+list.push({ title:"肌まわり",
+note:"特に困っていないなら、化粧品を増やす必要はありません。今のままで大丈夫です。"});
+if (!s.troubles.some(function(x){ return x!== "suit";}))
+list.push({ title:"手持ちのトップス・パンツ・靴",
+note:"困りごとがないなら買い替えは不要です。前日にシワと汚れだけ取ってください。"});
+if (!list.length)
+list.push({ title:"当日の組み合わせを決めること",
+note:"まず買わずに、手持ちの中で一番ましな組み合わせを決めることから始めてください。"});
+return list;
+}
+
+/* ---------- オーダー文（絶対日付・目的ごと・選択済みプラン由来） ---------- */
+function orderTexts(s, chosen){
+var ids = {};
+chosen.picked.forEach(function(c){ ids[c.id] = true;});
+var dateLine = s.purpose === "daily"
+? "・目標日は" + fmtDate(s.eventDate) + "です。" + s.cfg.impression + "にしたいです。"
+: "・" + fmtDate(s.eventDate) + "に" + eventPhrase(s) + "があります（あと" + s.days + "日）。" + s.cfg.impression + "にしたいです。";
+
+var troubleLine = {
+fringe:"・前髪が目にかかるのが一番気になります。目元が暗くならないよう、眉にかからない長さにしてください。",
+sides:"・横が膨らむのが一番気になります。横の量を抑えて、耳まわりがすっきり見える形にしてください。",
+set:"・セットが崩れるのが一番気になります。朝" + s.morning + "分で再現できる形にしてください。",
+none:"・大きく変えず、清潔感が出る長さに整えてください。"
+}[s.hairTrouble];
+
+var salonAvoid = {
+job:"・髪色は変えません。今の色のままでお願いします。パーマもかけません。",
+date:"・作り込みすぎず、普段の自分と差が出ない自然な形にしてください。強い香りの整髪料は避けたいです。",
+campus:"・毎朝同じように再現できる形にしてください。手順が多い形は続けられません。",
+ceremony:"・写真に残るので、大きく変えず清潔感が出る形にしてください。髪色は変えません。",
+profile:"・写真で輪郭がすっきり見える形にしてください。撮影日までに馴染む長さでお願いします。",
+daily:"・普段から清潔感が出る形にしてください。次回も同じ間隔で切れる長さがいいです。"
+}[s.purpose];
+
+var salon = [
+"こんにちは。美容室でうまく説明できないので、メモを見せます。",
+"",
+dateLine,
+s.hairFreq === 0
+? "・しばらく切っていません。耳と襟足がすっきりして、重く見えない長さにしてください。"
+: "・いつもは" + hairFreqLabel(s.hairFreq) + "の頻度で切っています。今回は" + cutTiming(s) + "に合わせて来ました。",
+troubleLine,
+s.morning <= 3
+? "・朝は" + s.morning + "分しか使えません。ワックスなし、または最小限で形が決まる髪型にしてください。"
+: "・朝のセットは" + s.morning + "分以内で済む形にしてください。",
+salonAvoid,
+"・避けたいのは、自分で再現できない形です。",
+"・最後に、朝の手順を3つ以内で教えてください。家で同じようにやります。",
+"・予算はカットで" + yen(s.hairPrice) + "くらいまでです。超える場合は先に教えてください。"
+].join("\n");
+
+var brow = [
+"こんにちは。眉を整えるのが初めてなので、メモを見せます。",
+"",
+dateLine,
+s.brow === "none"
+? "・今まで眉を整えたことがありません。細くしすぎず、自分の眉の形を活かして輪郭だけ整えてください。"
+: "・普段は自分で処理しています。細くしすぎず、輪郭だけ整えてください。",
+"・左右差が目立たないようにお願いします。",
+"・メイクしているように見える仕上がりは避けたいです。",
+"・家で維持する方法（どこを、どのくらいの頻度で処理するか）も教えてください。",
+"・学生料金が使えるか確認したいです。予算は3,900円くらいまでを考えています。"
+].join("\n");
+
+/* 服は選択済みプランに入った品目だけ。後回し品目は文面に入れない */
+var shopItems = [];
+if (ids.shirt) shopItems.push({ name:"トップス（シャツ）1枚", cash:3990});
+if (ids.pants) shopItems.push({ name:"パンツ1本", cash:4990});
+var shopCap = shopItems.reduce(function(a,x){ return a + x.cash;}, 0);
+var shopWhy = {
+job:"清潔感があって、きちんとして見えるものがいいです。",
+date:"清潔感があって、作り込みすぎていない自然なものがいいです。",
+campus:"毎日着回せて、朝選ばなくて済むものがいいです。",
+ceremony:"写真に残っても清潔感があるものがいいです。襟元も確認したいです。",
+profile:"顔まわりが明るく見える色で、写真でサイズ感が分かるものがいいです。",
+daily:"普段よく着られて、手持ち服に合うものがいいです。"
+}[s.purpose];
+var shop = [
+"こんにちは。服選びが苦手なので、メモを見せます。",
+"",
+dateLine,
+"・探しているのは" + shopItems.map(function(x){ return x.name;}).join("と") + "です。" + shopWhy,
+"・重視するのはブランドではなくサイズ感です。肩・袖・丈が合うものを教えてください。",
+"・買い足しは" + shopItems.map(function(x){ return x.name;}).join("と") + "までと決めています。それ以外は今日は買いません。",
+"・予算は合計" + yen(shopCap) + "までです。これを超えるものは勧めないでください。",
+"・試着したら、正面と横から写真を撮って確認したいです。",
+"・避けたいのは、流行っているけれど自分の体型や手持ち服に合わないものです。"
+].join("\n");
+
+return { salon:salon, brow:brow, shop:shop};
+}
+
+function orderAvailability(s, chosen){
+var ids = {};
+chosen.picked.forEach(function(c){ ids[c.id] = true;});
+var avail = {};
+avail.salon = ids.haircut
+? { ok:true, note:""}
+: { ok:false, note:"この条件では美容室のオーダー文は出しません",
+text:"\n\nカット代が追加現金の枠（" + yen(s.frame) + (s.mandatory? "、" + s.mandatoryShort + "込み": "") + "）に入らず、後回しになっています。\n枠を増やすか、後回しにするかを先に決めてください。\n決まっていない状態で店に行くと、予算を超える提案を断りにくくなります。"};
+if (ids.brow && s.brow === "none"){
+avail.brow = { ok:true, note:""};
+} else if (s.brow === "self" || s.brow === "salon"){
+avail.brow = { ok:false, note:"眉は今のままで十分です。サロンのオーダー文は不要です",
+text:"\n\n今の眉の状態なら、足す必要はありません。\n予算が余っても、必要のない施術に格上げしないのがこのプランの判断です。\n細くしすぎないことだけ守ってください。"};
+} else if (s.brow === "sometimes"){
+avail.brow = { ok:false, note:"眉は自宅処理で十分です。サロンのオーダー文は不要です",
+text:"\n\nたまに自分で処理できているなら、サロンは要りません。\n細くしすぎず、輪郭の外側の伸びた毛だけを週1回処理してください。" +
+(s.purpose === "daily"? "": "\n最後の処理は" + s.cfg.noun + "の3日前までに済ませます。")};
+} else {
+avail.brow = { ok:false, note:"眉サロンは今の条件では後回しです",
+text:"\n\n" + (s.purpose!== "daily" && s.days < 3
+? s.cfg.noun + "まで" + s.days + "日しかなく、赤みが残るリスクの方が大きいためです。\n細くせず、輪郭の外側だけ軽く処理してください。"
+: "眉サロン3,900円が追加現金の枠（" + yen(s.frame) + (s.mandatory? "、" + s.mandatoryShort + "込み": "") + "）に入らず、後回しになっています。\n行くなら枠をあと" + yen(Math.max(chosen.total + 3900 - s.frame, 0)) + "増やすか、細くせず輪郭の外側だけ自宅で処理してください。")};
+}
+if (ids.shirt || ids.pants){
+avail.shop = { ok:true, note:""};
+} else if (!s.troubles.some(function(x){ return x === "shirt" || x === "pants";})){
+avail.shop = { ok:false, note:"手持ち服で困っていないので、服の店員へのオーダー文は不要です",
+text:"\n\nトップス・パンツに困りごとがないなら、服は買いません。\n予算が余ってもまとめ買いに回さないのが、このプランの判断です。\n前日にシワと靴の汚れだけ取ってください。"};
+} else {
+avail.shop = { ok:false, note:"服の買い替えは今の条件では後回しです",
+text:"\n\n買い替え代が追加現金の枠（" + yen(s.frame) + (s.mandatory? "、" + s.mandatoryShort + "込み": "") + "）に入らず、後回しになっています。\n先に枠を増やすかどうかを決めてから店に行ってください。\n予算が決まっていない状態では、店員の提案を断りにくくなります。"};
+}
+return avail;
+}
+
+/* ---------- 保存・復元（入力とチェック。再読み込みで初期値に戻らない） ---------- */
+var STORE_KEY = "akankuke-planner-checks-v1";
+var INPUT_KEY = "akankuke-planner-inputs-v1";
+function loadJSON(key){
+try { return JSON.parse(localStorage.getItem(key) || "{}");} catch(e){ return {};}
+}
+function saveJSON(key, obj){
+try { localStorage.setItem(key, JSON.stringify(obj));} catch(e){}
+}
+var checksState = loadJSON(STORE_KEY);
+
+function saveInputs(){
+var data = { eventDate: $("eventDate").value, overAmount: $("overAmount").value, groups:{}};
+document.querySelectorAll("input[name]").forEach(function(el){
+if (el.name === "planBudget") return;
+if (!data.groups[el.name]) data.groups[el.name] = [];
+if (el.checked) data.groups[el.name].push(el.value);
+});
+saveJSON(INPUT_KEY, data);
+}
+function restoreInputs(){
+var data = loadJSON(INPUT_KEY);
+if (!data ||!data.groups) return false;
+Object.keys(data.groups).forEach(function(name){
+var vals = data.groups[name] || [];
+document.querySelectorAll("input[name=" + name + "]").forEach(function(el){
+el.checked = vals.indexOf(el.value) >= 0;
+});
+});
+if (data.overAmount) $("overAmount").value = data.overAmount;
+if (data.eventDate) $("eventDate").value = data.eventDate;
+return true;
+}
+
+function todoItems(s, chosen){
+var labels = {
+haircut:"美容室の予約を" + cutWindow(s) + "に合わせた",
+brow: s.brow === "none"? "眉サロンを予約して、オーダー文を準備した": "眉の輪郭の外側だけ処理した",
+skin: s.skin === "dry"? "保湿クリームを買って、夜の習慣にした": "UVジェルを買って、朝の習慣にした",
+shirt:"トップス（シャツ）を試着して1枚決めた",
+pants:"パンツを試着して1本決めた",
+shoes:"靴の汚れを落とした",
+mouth:"口元と香りの最終確認をした（買わない）"
+};
+var list = chosen.picked.map(function(c){ return { id:c.id, label:labels[c.id] || c.title};});
+if (s.purpose === "job"){
+list.push({ id:"zero_regulation", label: s.mandatory
+? "提出先の証明写真の規定を確認し、撮影代" + yen(s.mandatory) + "を用意した"
+: "提出先の証明写真の規定を確認した"});
+}
+if (s.purpose === "profile"){
+list.push({ id:"zero_shoot", label: s.mandatory
+? "撮影を予約し、撮影代" + yen(s.mandatory) + "（目安）を用意した"
+: "背景と光の場所を決めて試し撮りした"});
+}
+if (s.troubles.indexOf("suit") >= 0){
+list.push({ id:"zero_suit", label:"スーツ一式を試着して、合うか確定した"});
+}
+list.push({ id:"zero_outfit", label: s.purpose === "daily"
+? "手持ち服の組み合わせを3つ決めて写真に残した"
+: "当日の組み合わせを1セット決めて写真に残した"});
+list.push({ id:"final_practice", label: s.purpose === "daily"
+? "朝の手順を1週間続けた"
+: "当日の朝の手順を通しで練習した"});
+return list;
+}
+
+/* ---------- 逆算表（選択済みプランでゲートする） ---------- */
+function timelineItems(s, chosen, stops){
+var ids = {};
+chosen.picked.forEach(function(c){ ids[c.id] = true;});
+var ev = s.eventDate, noun = s.cfg.noun;
+var items = [];
+
+if (s.purpose === "daily"){
+var first = chosen.picked[0];
+items.push({ d:"今日 " + fmtDate(s.today), title:"今月やる1手を決める",
+note: first? "まず「" + first.title + "」から。全部を今月に詰め込まないのが続く形です。"
+: "今の枠で足せる手がありません。お金のかからない手から始めてください。"});
+if (ids.haircut) items.push({ d:"今月中", title:"カット（" + cutWindow(s) + "）",
+note:"オーダー文を見せて、朝の手順を3つ以内で聞いてください。次回も同じ間隔で切れるか確認します。"});
+if (ids.brow && s.brow === "none") items.push({ d:"今月中", title:"眉サロンで形を作る",
+note:"その後は輪郭の外側だけ自宅で保ちます。毎月通う前提にはしません。"});
+else if (ids.brow) items.push({ d:"週1回", title:"眉は輪郭の外側だけ処理する",
+note:"曜日を決めて続けます。細くしすぎないことが大事です。"});
+if (ids.shirt || ids.pants) items.push({ d:"今月中",
+title:(ids.shirt && ids.pants? "トップスとパンツ": ids.shirt? "トップス": "パンツ") + "を試着して決める",
+note:"正面と横の写真で確認。買い足しは決めた点数までです。"});
+if (ids.skin) items.push({ d:"今週中〜毎日", title: s.skin === "dry"? "保湿を夜1回に固定する": "UVジェルを朝1回に固定する",
+note:"新しいものを重ねず、1つだけ続けます。"});
+var later = stops.filter(function(z){ return z.cash;})[0];
+items.push({ d:"来月", title:"来月回しの手を見直す",
+note: later? "「" + later.title.replace("（来月回し）","") + "」は来月の追加分でやる候補です。今月無理に詰め込まないでください。"
+: "枠に余りがあっても、まとめ買いに回さないでください。続いている手を確認する月です。"});
+items.push({ d: fmtDate(ev) + " 目標日", title:"写真で確認して、次の1手を決める",
+note:"正面と横の写真で今の状態を確認し、続ける手と来月の1手を決めてください。"});
+return items;
+}
+
+var todayBits = [];
+if (ids.haircut) todayBits.push("美容室は" + cutWindow(s) + "で予約");
+else todayBits.push("カットは枠に入っていないので、予約する前に枠を増やすか後回しかを決める");
+if (ids.brow && s.brow === "none") todayBits.push("眉サロンも予約を入れる");
+if (s.purpose === "job") todayBits.push("提出先の証明写真の規定（サイズ・背景・データ形式）を確認");
+if (s.purpose === "profile" && s.mandatory) todayBits.push("撮影プランの内容と料金を確認して予約");
+if (s.purpose === "ceremony") todayBits.push("式の服装一式・着付け等の予約と料金を別に確認");
+if (s.purpose === "campus") todayBits.push("手持ち服の着回し3セットを決める");
+if (s.purpose === "date") todayBits.push("当日の組み合わせを1セット決める");
+items.push({ d:"今日 " + fmtDate(s.today), title:"予約と確認を終わらせる",
+note: todayBits.join("。") + "。"});
+
+if (s.troubles.indexOf("suit") >= 0){
+items.push({ d:"今週中", title:"スーツ一式を試着して合うか確定する",
+note:"合わなければ買い替えの総額確認が先です。ここが未確定だと他の順番が決まりません。"});
+}
+if (ids.shirt || ids.pants){
+items.push({ d: s.days <= 14? "今週中": fmtDate(addDays(ev, -14)) + "まで",
+title:(ids.shirt && ids.pants? "トップスとパンツ": ids.shirt? "トップス（シャツ）": "パンツ") + "を試着して決める",
+note:"正面と横の写真で確認。買い足しは決めた点数までで、予算が余っても格上げしません。"});
+}
+if (ids.brow && s.brow === "none"){
+items.push({ d: s.days <= 7
+? "今日〜" + fmtDate(addDays(ev, -3)) + "（3日前まで）"
+: s.days <= 14
+? fmtDate(addDays(ev, -7)) + "〜" + fmtDate(addDays(ev, -3))
+: fmtDate(addDays(ev, -21)) + "〜" + fmtDate(addDays(ev, -14)),
+title:"眉サロンで形を作る",
+note:"当日・前日は赤みが残ることがあるので避けます。その後は輪郭の外側だけ自宅で保ちます。"});
+} else if (ids.brow){
+items.push({ d:"週1回", title:"眉は輪郭の外側だけ処理する",
+note: s.days <= 3
+? noun + "が近いので、今日は輪郭の外側だけ軽く。細くしすぎないことが大事です。"
+: "最後の処理は" + fmtDate(addDays(ev, -3)) + "までに。細くしすぎないことが大事です。"});
+}
+if (ids.skin){
+items.push({ d:"今週中〜毎日", title: s.skin === "dry"? "保湿を夜1回に固定する": "UVジェルを朝1回に固定する",
+note:"新しいものを重ねず、1つだけ続けます。" + (s.days <= 14? noun + "が近いので少量から。": "変化が出るまで数週間かかるので、今からが間に合う分です。")});
+}
+if (ids.haircut){
+items.push({ d: cutWindow(s),
+title: s.days <= 10? "カット（できるだけ早く）": "カット（" + noun + "の7〜10日前）",
+note: s.days <= 2? noun + "直前なので、大きな変更はしないでください。前髪が目にかかる場合だけ、最小限の調整にとどめます。"
+: "直前日に切ると馴染む前です。オーダー文を見せて、朝の手順を3つ以内で聞いてください。"});
+} else {
+items.push({ d:"判断", title:"カットは後回し（枠に入っていない）",
+note:"今の枠ではカット代が入っていません。予約する前に、枠を増やすか" + noun + "の後に回すかを決めてください。"});
+}
+if (ids.mouth){
+items.push({ d: fmtDate(addDays(ev, -1)) + "〜当日", title:"口元と香りの最終確認（買わない）",
+note:"口元の乾燥を前日に確認し、当日は香りを控えめに。新しい香水を直前に買わないでください。"});
+}
+items.push({ d: s.days <= 1? "今日": fmtDate(addDays(ev, -1)),
+title: s.days <= 1? "今日中に全部用意する": "前日に全部用意する",
+note:"当日の組み合わせ・シワ・靴の汚れを済ませ、玄関に出しておきます。当日の朝に選ばないことが再現性です。"});
+items.push({ d: fmtDate(ev) + " " + noun, title:"決めた手順だけやる",
+note:"朝" + s.morning + "分で、練習した手順だけ。新しい整髪料や化粧品を当日初めて使わないでください。" +
+(s.mandatory? s.mandatoryShort + yen(s.mandatory) + "も用意しておいてください。": "")});
+return items;
+}
+
+function receiptRows(s, chosen){
+var rows = "";
+rows += '<tr><td>追加現金の枠（月' + yen(s.budget) + ' × ' + factorLabel(s.factor) + '）</td>' +
+'<td class="amt num">' + yen(s.frame) + '</td></tr>';
+if (s.mandatory){
+rows += '<tr class="rule"><td>' + esc(s.mandatoryLabel) + '</td><td class="amt num">' + yen(s.mandatory) + '</td></tr>';
+}
+chosen.picked.forEach(function(c){
+rows += '<tr><td>＋ ' + esc(c.title) + (c.payLabel? '（払う時期：' + esc(c.payLabel) + '）': '') + '</td><td class="amt num">' +
+(c.cash? yen(c.cash): "0円") + '</td></tr>';
+});
+rows += '<tr class="total"><td>合計（' + (s.mandatory? "必須現金＋追加プラン": "追加プラン") + '）</td><td class="amt num">' + yen(chosen.total) + '</td></tr>';
+if (chosen.deficit > 0){
+rows += '<tr class="deficit"><td>枠に対して不足（このままでは払えません）</td><td class="amt num">' + yen(chosen.deficit) + '</td></tr>';
+} else {
+rows += '<tr class="remain"><td>使わない残り（枠 − 合計。使わなくてよい分）</td><td class="amt num">' + yen(chosen.remain) + '</td></tr>';
+}
+return rows;
+}
+
+function verdictHTML(s, chosen, stops){
+var html = "";
+if (chosen.deficit > 0){
+var needMonthly = Math.ceil(chosen.total / s.factor / 500) * 500;
+var cut = chosen.picked.filter(function(c){ return c.cash > 0;})
+.sort(function(a,b){ return a.score - b.score;})[0];
+html = '結論：今の枠では <span class="short num">' + yen(chosen.deficit) + ' 不足</span>します。' +
+(cut? '削る候補は「' + esc(cut.title) + '」（' + yen(cut.cash) + '）、': '') +
+'または追加を月<span class="num">' + yen(needMonthly) + '</span>に上げると収まります。';
+if (s.mandatory && s.mandatory > s.frame){
+html += s.mandatoryShort + 'だけで枠を超えているので、' +
+(s.purpose === "job"? '大学等の無料・低額撮影が使えるか先に確認してください。'
+: '自分・友達に撮ってもらう形に変えるか、枠を上げてください。');
+}
+return html;
+}
+html = '結論：合計 <span class="big num">' + yen(chosen.total) + '</span> で十分です' +
+(s.mandatory? '（' + s.mandatoryShort + yen(s.mandatory) + '込み）': '') +
+'。残り <span class="num">' + yen(chosen.remain) + '</span> は使わない。';
+var nextStop = stops.filter(function(z){ return z.cash;})[0];
+if (nextStop){
+var short = chosen.total + nextStop.cash - s.frame;
+if (short > 0){
+html += 'あと<span class="num">' + yen(short) + '</span>の枠があれば「' +
+esc(nextStop.title.replace(/（後回し）|（来月回し）/,"")) + '」まで入りますが、無理に詰め込まなくて大丈夫です。';
+}
+}
+if (s.purpose === "daily" && chosen.picked.length){
+html += '今月はまず「' + esc(chosen.picked[0].title) + '」から。';
+}
+return html;
+}
+
+function todayHTML(s, chosen){
+var ids = {};
+chosen.picked.forEach(function(c){ ids[c.id] = true;});
+if (s.purpose!== "daily" && s.days <= 2){
+return "<b>今日やる1手：</b>当日の組み合わせを決めて全部用意し、朝の手順を通しで1回練習する。新しいことは始めないでください。";
+}
+var bits = [];
+if (ids.haircut) bits.push("美容室を" + cutWindow(s) + "で予約する");
+else bits.push("カットは枠に入っていないので、枠を増やすか後回しかを決める");
+if (ids.brow && s.brow === "none") bits.push("眉サロンの予約も入れる");
+if (s.purpose === "job") bits.push("提出先の証明写真の規定を確認する");
+if (s.purpose === "profile" && s.mandatory) bits.push("撮影プランの内容と料金を確認する");
+if (s.purpose === "ceremony") bits.push("式の服装一式の予約・料金を別に確認する");
+if (s.purpose === "date") bits.push("当日の組み合わせを1セット決める");
+if (s.purpose === "campus") bits.push("手持ち服の着回し3セットを決める");
+if (s.purpose === "daily" && chosen.picked.length) bits.push("今月の1手「" + chosen.picked[0].title + "」を始める");
+return "<b>今日やる1手：</b>" + bits.join("。") + "。";
+}
+
+/* ---------- 描画 ---------- */
+var currentOrder = "salon";
+var currentOrders = {};
+var currentOrderAvail = {};
+var currentPlanText = "";
+function applyOrder(){
+var a = currentOrderAvail[currentOrder] || { ok:true, note:""};
+$("orderText").value = a.ok? (currentOrders[currentOrder] || ""): a.text;
+$("orderNote").textContent = a.ok? "": a.note + "（下は理由です。コピーはできません）";
+$("copyBtn").disabled =!a.ok;
+var labels = { salon:"美容師にこれを見せる", brow:"眉サロンにこれを見せる", shop:"服の店員にこれを見せる"};
+document.querySelectorAll("[data-order]").forEach(function(b){
+var k = b.getAttribute("data-order");
+var av = currentOrderAvail[k];
+b.textContent = labels[k] + (av &&!av.ok? "（不要）": "");
+});
+}
+
+function render(){
+var s = readState();
+var cands = candidates(s);
+var chosen = choose(s, cands);
+var stops = stopList(s, cands, chosen);
+
+document.title = s.cfg.label + "｜月あといくら足すかで決める";
+$("headWho").textContent = s.cfg.who;
+$("headTitle").textContent = s.cfg.h1;
+$("headLead").innerHTML = s.cfg.lead;
+$("dateLegend").textContent = s.cfg.legend;
+$("dateNote").textContent = s.cfg.dateNote;
+$("dateLabel").textContent = s.cfg.dateLabel;
+$("dateWrap").hidden = s.purpose === "daily";
+$("opt-job").hidden = s.purpose!== "job";
+$("opt-campus").hidden = s.purpose!== "campus";
+$("opt-ceremony").hidden = s.purpose!== "ceremony";
+$("opt-profile").hidden = s.purpose!== "profile";
+$("opt-daily").hidden = s.purpose!== "daily";
+$("suitTroubleRow").hidden =!(s.purpose === "job" || s.purpose === "ceremony");
+$("shirtTroubleLabel").textContent = s.cfg.shirtTrouble;
+
+$("overRow").classList.toggle("show", radioVal("budget") === "over");
+document.querySelectorAll("input[name=planBudget]").forEach(function(el){
+el.checked = Number(el.value) === s.budget;
+});
+$("nowSummary").textContent =
+"追加現金の枠は月" + yen(s.budget) + "×" + factorLabel(s.factor) + "＝" + yen(s.frame) +
+(s.mandatory? "（" + s.mandatoryShort + yen(s.mandatory) + "込み）": "") +
+"。合計は" + yen(chosen.total) + "、" +
+(chosen.deficit > 0? "不足は" + yen(chosen.deficit) + "です。": "使わない残りは" + yen(chosen.remain) + "です。");
+$("daysLeft").textContent = "あと" + s.days + "日";
+
+$("exampleCond").textContent = condText(s);
+$("verdict").innerHTML = verdictHTML(s, chosen, stops);
+$("todayAction").innerHTML = todayHTML(s, chosen);
+$("exampleBody").innerHTML = receiptRows(s, chosen);
+$("exampleNotBuy").innerHTML = "<b>" + (s.purpose === "daily"? "今月買わない・来月回し：": "買わないもの：") + "</b>" +
+stops.slice(0, 2).map(function(z){ return esc(z.title.replace(/（後回し）|（来月回し）/,""));}).join("／");
+
+$("planTitle").textContent = "追加プラン（" + s.cfg.label + "・" +
+(s.purpose === "daily"? "目標" + s.goalMonths + "ヶ月": s.cfg.noun + fmtDate(s.eventDate) + "・あと" + s.days + "日") +
+"・追加は月" + yen(s.budget) + "）";
+$("planDesc").textContent = "主表示は月額換算ではなく、" +
+(s.purpose === "daily"? "目標期間に実際に払う追加現金": s.cfg.noun + "までに実際に払う追加現金") +
+"です。今やっている支出はそのままにして、足りない分だけを順番に並べています。" +
+(s.mandatory? s.mandatoryShort + "は必須現金として枠の中に入れています。": "");
+$("receiptTitle").textContent = s.purpose === "daily"? "目標期間に払う追加現金": s.cfg.noun + "までに払う追加現金";
+$("timelineTitle").textContent = s.purpose === "daily"? "今月と来月の分け方": s.cfg.noun + "からの逆算表";
+$("timelineNote").textContent = s.purpose === "daily"
+? "今月やる手と、来月に回すものを分けています。"
+: "日付は" + s.cfg.noun + "から自動で出しています。予約はこの順番で入れてください。";
+$("stopTitle").textContent = s.purpose === "daily"? "今月買わない・来月回し": "買わない・後回し";
+$("orderDesc").textContent = s.cfg.label + "用です。言葉で説明しなくても、そのまま画面を見せれば伝わる文面にしています。" +
+s.cfg.noun + "の日付・髪の困りごと・朝の分数・選択済みプランで中身が変わります。プランに入っていない店の文はコピーできません。";
+$("footerText").innerHTML = "扱うのは" + esc(s.cfg.label) + "に向けた顔まわりと服装だけです。体型・食事・医療のことは入れていません。肌のトラブルが強いときは、高い化粧品を重ねるより皮膚科に相談してください。<br>" +
+"価格は2026-12-19に確認した実例で、地域・店舗・時期・条件で変わります。今の服代や肌代は推定していません。追加現金に入れているのは、新しく払う分と必須現金だけです。";
+
+var tl = timelineItems(s, chosen, stops);
+$("timeline").innerHTML = tl.map(function(z){
+return '<li><div class="d">' + esc(z.d) + '</div><div><b>' + esc(z.title) + '</b><span>' + esc(z.note) + '</span></div></li>';
+}).join("");
+currentPlanText = [
+"",
+condText(s),
+chosen.deficit > 0
+? "結論：枠" + yen(s.frame) + "に対して" + yen(chosen.deficit) + "不足（合計" + yen(chosen.total) + (s.mandatory? "、" + s.mandatoryShort + "込み": "") + "）"
+: "結論：合計" + yen(chosen.total) + "で十分" + (s.mandatory? "（" + s.mandatoryShort + yen(s.mandatory) + "込み）": "") + "。使わない残り" + yen(chosen.remain) + "（枠" + yen(s.frame) + "）",
+"",
+"■ 足す手（上から順に）"
+].concat(chosen.picked.map(function(c, i){
+return (i + 1) + ". " + c.title + "（" + (c.cash? yen(c.cash): "0円") + "／" + c.when + "）";
+})).concat(["", "■ " + (s.purpose === "daily"? "今月と来月の分け方": "逆算表")]).concat(tl.map(function(z){
+return z.d + "：" + z.title;
+})).concat(["", "■ " + (s.purpose === "daily"? "今月買わない・来月回し": "買わない・後回し")]).concat(stops.slice(0, 4).map(function(z){
+return "・" + z.title;
+})).join("\n");
+
+$("addTitle").textContent = "足す手（" + chosen.picked.length + "つ・上から順に）";
+$("receiptCond").textContent = condText(s);
+$("receiptBody").innerHTML = receiptRows(s, chosen);
+
+var notes = [];
+notes.push("補助の月換算では、合計" + yen(chosen.total) + "は月約" + yen(chosen.total / s.factor) + "です。主表示は実際に払う現金の方です。");
+if (chosen.deficit > 0){
+notes.push("不足分は、削る候補を外すか、追加月額を上げるかで解消してください。必須現金を枠の外に置いて残りがあるように見せることはしません。");
+} else if (chosen.remain > 0){
+notes.push("残りの" + yen(chosen.remain) + "は使わないのが正解です。同じ施術・商品を高いものに替えたり、必要のない手を足したりしません。");
+}
+if (chosen.morning > 0){
+notes.push("朝の追加時間は合計約" + chosen.morning + "分で、使える" + s.morning + "分の範囲に収めています。");
+}
+if (s.troubles.indexOf("suit") >= 0){
+notes.push("スーツが合わない場合の買い替え代は未確定なので合計に入れていません。今週中の試着で、合うかどうかを先に確定してください。");
+}
+var nextStop = stops.filter(function(z){ return z.cash;})[0];
+if (nextStop && chosen.deficit === 0){
+notes.push("次に足すなら「" + nextStop.title.replace(/（後回し）|（来月回し）/,"") + "」で、あと" + yen(Math.max(chosen.total + nextStop.cash - s.frame, 0)) + "の枠が要ります。今の枠では無理に詰め込まないのが正解です。");
+}
+notes.push("価格は2026-12-19確認の実例で、地域・店舗・時期で変わります。");
+$("receiptNote").textContent = notes.join(" ");
+
+if (chosen.picked.length){
+$("addList").innerHTML = chosen.picked.map(function(c, i){
+var src = c.source
+? '<span><a href="' + c.source.url + '" target="_blank" rel="noopener">' + esc(c.source.label) + '</a></span>'
+: (c.sourceNote? '<span>' + esc(c.sourceNote) + '</span>': '');
+return '<article class="hand">' +
+'<div class="no" aria-hidden="true">' + (i + 1) + '</div>' +
+'<div><h4>' + esc(c.title) + '</h4>' +
+'<p class="why">' + esc(c.why) + '</p>' +
+'<div class="facts">' +
+'<span>払う現金 <b class="num">' + (c.cash? yen(c.cash): "0円") + '</b></span>' +
+'<span>朝の追加 <b>' + (c.morningAdd? "約" + c.morningAdd + "分": "なし") + '</b></span>' +
+src +
+'</div>' +
+'<p class="when">いつ：' + esc(c.when) + '</p>' +
+'</div></article>';
+}).join("");
+} else {
+$("addList").innerHTML = '<p class="empty">この枠で足せる手がありませんでした。下のお金のかからない手と、買わないリストから始めてください。</p>';
+}
+
+$("zeroList").innerHTML = zeroHands(s, chosen).map(function(z){
+return '<li><b>' + esc(z.title) + '</b><span>' + esc(z.note) + '</span></li>';
+}).join("");
+$("stopList").innerHTML = stops.map(function(z){
+return '<li>' + (z.cash? '<span class="amt num">' + yen(z.cash) + '</span>': '') +
+'<b>' + esc(z.title) + '</b><span>' + esc(z.note) + '</span></li>';
+}).join("");
+$("keepList").innerHTML = keepList(s).map(function(z){
+return '<li><b>' + esc(z.title) + '</b><span>' + esc(z.note) + '</span></li>';
+}).join("");
+
+currentOrders = orderTexts(s, chosen);
+currentOrderAvail = orderAvailability(s, chosen);
+applyOrder();
+
+var todos = todoItems(s, chosen);
+$("todoList").innerHTML = todos.map(function(t){
+return '<label class="check-row"><input type="checkbox" data-todo="' + t.id + '"' +
+(checksState[t.id]? " checked": "") + '><span class="todo-label">' + esc(t.label) + '</span></label>';
+}).join("");
+updateTodoProgress(todos);
+document.querySelectorAll("[data-todo]").forEach(function(el){
+el.addEventListener("change", function(){
+checksState[el.getAttribute("data-todo")] = el.checked;
+saveJSON(STORE_KEY, checksState);
+updateTodoProgress(todos);
+});
+});
+}
+
+function updateTodoProgress(todos){
+var done = todos.filter(function(t){ return checksState[t.id];}).length;
+var pct = todos.length? Math.round(done / todos.length * 100): 0;
+$("todoProgressLabel").textContent = done + " / " + todos.length + " 完了";
+$("todoPercent").textContent = pct + "%";
+$("todoBar").style.width = pct + "%";
+}
+
+/* ---------- タブ ---------- */
+var TABS = ["now", "plan", "order", "check"];
+function showTab(name){
+TABS.forEach(function(t){
+$("tab-" + t).setAttribute("aria-selected", t === name? "true": "false");
+$("panel-" + t).hidden = t!== name;
+});
+window.scrollTo(0, document.querySelector("header").offsetHeight);
+}
+TABS.forEach(function(t){
+$("tab-" + t).addEventListener("click", function(){ showTab(t);});
+});
+document.querySelectorAll("[data-goto]").forEach(function(btn){
+btn.addEventListener("click", function(){ showTab(btn.getAttribute("data-goto"));});
+});
+
+/* ---------- イベント ---------- */
+document.addEventListener("input", function(e){
+if (e.target.name === "planBudget"){
+var v = e.target.value;
+document.querySelectorAll("input[name=budget]").forEach(function(el){
+el.checked = el.value === v || (el.value === "over" && Number(v) > 10000);
+});
+if (Number(v) > 10000) $("overAmount").value = v;
+}
+if (e.target.name === "trouble"){
+var boxes = document.querySelectorAll("input[name=trouble]");
+if (e.target.value === "none" && e.target.checked){
+boxes.forEach(function(el){ if (el.value!== "none") el.checked = false;});
+} else if (e.target.checked){
+boxes.forEach(function(el){ if (el.value === "none") el.checked = false;});
+} else if (!document.querySelector("input[name=trouble]:checked")){
+boxes.forEach(function(el){ if (el.value === "none") el.checked = true;});
+}
+}
+if (e.target.name!== "planBudget" || true) saveInputs();
+render();
+});
+$("nowForm").addEventListener("submit", function(e){ e.preventDefault();});
+
+document.querySelectorAll("[data-order]").forEach(function(btn){
+btn.addEventListener("click", function(){
+currentOrder = btn.getAttribute("data-order");
+document.querySelectorAll("[data-order]").forEach(function(b){
+b.setAttribute("aria-selected", b === btn? "true": "false");
+});
+applyOrder();
+$("copyMsg").textContent = "";
+});
+});
+$("copyBtn").addEventListener("click", function(){
+var text = $("orderText").value;
+function done(){ $("copyMsg").textContent = "コピーしました。お店でそのまま見せてください。";}
+function fallback(){
+var ta = $("orderText");
+ta.removeAttribute("readonly"); ta.select();
+try { document.execCommand("copy"); done();}
+catch(e){ $("copyMsg").textContent = "コピーできませんでした。文面を長押ししてコピーしてください。";}
+ta.setAttribute("readonly", "");
+}
+if (navigator.clipboard && navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(done, fallback);
+} else { fallback();}
+});
+$("todoReset").addEventListener("click", function(){
+checksState = {};
+saveJSON(STORE_KEY, checksState);
+render();
+});
+$("copyPlanBtn").addEventListener("click", function(){
+function done(){ $("copyPlanMsg").textContent = "コピーしました。メモアプリに貼ってください。";}
+if (navigator.clipboard && navigator.clipboard.writeText){
+navigator.clipboard.writeText(currentPlanText).then(done, function(){
+$("copyPlanMsg").textContent = "コピーできませんでした。";
+});
+} else {
+$("copyPlanMsg").textContent = "この環境ではコピーできませんでした。";
+}
+});
+document.querySelectorAll("[data-set-days]").forEach(function(btn){
+btn.addEventListener("click", function(){
+$("eventDate").value = isoDate(addDays(new Date(), Number(btn.getAttribute("data-set-days"))));
+saveInputs();
+render();
+});
+});
+
+/* 初期化：保存済み入力があれば復元、なければ本番60日後 */
+$("eventDate").min = isoDate(new Date());
+$("eventDate").value = isoDate(addDays(new Date(), 60));
+restoreInputs();
+if (!$("eventDate").value) $("eventDate").value = isoDate(addDays(new Date(), 60));
+render();
+})();
+</script>
+</body>
+</html>
